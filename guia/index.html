@@ -287,7 +287,7 @@
 
 /* só as cenas deste guia */
 .questao .q-img{margin-top:20px;aspect-ratio:2/1}
-.questao a,.jl-txt a,#jeitos .mut a,.cartoes3 a{color:var(--link)}
+.questao a,.jl-txt a,.usa a,#precisa a,#jeitos .mut a,.cartoes3 a{color:var(--link)}
 .tag.ia{border-color:var(--sky)}
 .op-par figure{margin:0 0 14px;opacity:.25;transition:opacity .5s}
 .op-par figure.on{opacity:1}
@@ -317,7 +317,7 @@
 <div class="h-top">
 <h1>
 <span class="marcao"><span class="nm">Opus 5.6</span> <span class="esp">na prática</span></span><span class="vh">: </span>
-<span class="manchete"><span class="l">Trocar o Claude ajuda.</span> <span class="l">Trocar o pedido</span> <span class="l">ajuda mais.</span></span>
+<span class="manchete"><span class="l">Trocar o Claude ajuda.</span> <span class="l"><em>Trocar o pedido</em></span> <span class="l"><em>ajuda mais.</em></span></span>
 </h1>
 <p class="lead">Saiu o Opus 5.6, e você quer páginas e telas com cara de profissional. Pedimos o mesmo trabalho de três jeitos, na versão nova e na anterior. A nova foi melhor e mais rápida. Mas um parágrafo a mais no pedido pesou mais que a troca de versão.</p>
 </div>
@@ -330,7 +330,7 @@
 <ul class="fatos">
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>O guia, a folha de direção e o teste são grátis.</span></li>
 <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Serve para o Claude que você já usa, no plano que você tem.</span></li>
-<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>36 páginas feitas em 22/12/2026, todas abertas para você julgar.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Dois trabalhos, 36 páginas, feitas em 22/12/2026. Todas abertas para você julgar.</span></li>
 </ul>
 </div>
 <figure class="f1"><img alt="Maquete de farol numa mesa de design, ao lado de referências visuais" height="507" src="assets/hero.jpg" width="760"/></figure>
@@ -359,15 +359,15 @@
 <article class="pub"><img alt="Homem no balcão da própria loja com o notebook aberto" class="quem-img" height="507" loading="lazy" src="assets/quem-negocio.jpg" width="760"/>
 <h3>Você quer a página do seu negócio</h3>
 <p>Já pediu ao Claude e veio certinha, mas igual a tantas outras. Falta parecer com a sua loja.</p>
-<p class="usa">Usa: a folha de direção</p></article>
+<p class="usa">Usa: <a href="https://github.com/inematds/opus56-na-pratica/blob/main/direcao.md" target="_blank" rel="noopener">a folha de direção</a></p></article>
 <article class="pub"><img alt="Homem num estúdio caseiro com um caderno de rascunhos" class="quem-img" height="507" loading="lazy" src="assets/quem-criador.jpg" width="760"/>
 <h3>Você cria telas, cenas e apresentações</h3>
 <p>Quer saber até onde o Claude vai só com código, sem gerador de imagem.</p>
-<p class="usa">Usa: a galeria das 36 páginas</p></article>
+<p class="usa">Usa: <a href="https://inematds.github.io/opus56-na-pratica/galeria/" target="_blank" rel="noopener">a galeria das 36 páginas</a></p></article>
 <article class="pub"><img alt="Desenvolvedora em casa com dois monitores ao fundo" class="quem-img" height="507" loading="lazy" src="assets/quem-tecnico.jpg" width="760"/>
 <h3>Você decide qual versão usar</h3>
 <p>Precisa saber se vale trocar o 5.5 pelo 5.6 no seu trabalho, com número e não com opinião.</p>
-<p class="usa">Usa: o teste com o seu pedido</p></article>
+<p class="usa">Usa: <a href="https://github.com/inematds/opus56-na-pratica/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">o teste com o seu pedido</a></p></article>
 </div>
 </div></section>
 
@@ -544,7 +544,7 @@
 <tr><td>Júri às cegas (opcional)</td><td>🧠 Codex</td><td>limite do seu plano do ChatGPT</td><td><code>--modelo</code>, na hora de rodar</td></tr>
 <tr><td>Fotos, tabela e galeria</td><td>⚙️ Programa</td><td>nada</td><td>não usa modelo</td></tr>
 </table></div>
-<p class="mut" style="margin-top:16px">Nenhum modelo está fixo no kit: vale o que você escolher.</p>
+<p class="mut" style="margin-top:16px">Nenhum modelo está fixo no kit: vale o que você escolher. Os nomes com dois traços são opções que você digita ao rodar o teste no computador; no aplicativo do Claude, elas não existem.</p>
 </div></section>
 
 <section id="precisa"><div class="wrap">
@@ -555,7 +555,7 @@
 <h3>Você precisa de</h3>
 <ul class="lista sim">
 <li><div><strong>Uma conta no Claude.</strong><span>O Opus 5.6 está nos planos pagos. O jeito de pedir serve também para os outros modelos, mas testamos só o Opus 5.5 e o 5.6.</span></div></li>
-<li><div><strong>Dez minutos para a direção.</strong><span>Tenha à mão uma foto, uma revista ou uma embalagem de que você gosta.</span></div></li>
+<li><div><strong>Dez minutos para a direção.</strong><span>Tenha à mão uma foto, uma revista ou uma embalagem de que você gosta. As seis perguntas estão na <a href="https://github.com/inematds/opus56-na-pratica/blob/main/direcao.md" target="_blank" rel="noopener">folha de direção</a>.</span></div></li>
 <li><div><strong>Para repetir o teste: Claude Code e Python.</strong><span>O passo a passo está no README.</span></div></li>
 </ul>
 </div>
@@ -611,7 +611,7 @@
 <div class="numero"><b>18 de 18</b><span>comparações em que o Opus 5.6 terminou antes.</span></div>
 <div class="numero"><b>1 em 18</b><span>páginas do Opus 5.6 saiu sem o assunto principal.</span></div>
 </div>
-<p class="sub" style="font-size:.93rem">Feito em 22/12/2026, no Claude Code pela assinatura, com o mesmo nível de esforço (medium) nos dois e sem regras nossas por perto. O modelo não podia abrir a página para ver como ficou. O júri foi outra IA, o Codex, que recebeu as fotos com letras sorteadas, duas vezes. É pouca rodada: use como exemplo, não como promessa. Tudo em <a href="https://github.com/inematds/opus56-na-pratica/blob/main/bancada/RESULTADOS.md" target="_blank" rel="noopener">resultados da bancada</a>.</p>
+<p class="sub" style="font-size:.93rem">Feito em 22/12/2026, no Claude Code pela assinatura, com o mesmo nível de esforço nos dois (medium, o quanto o modelo pensa antes de responder) e sem regras nossas por perto. O modelo não podia abrir a página para ver como ficou. O júri foi outra IA, o Codex, que recebeu as fotos com letras sorteadas, duas vezes. É pouca rodada: use como exemplo, não como promessa. Tudo em <a href="https://github.com/inematds/opus56-na-pratica/blob/main/bancada/RESULTADOS.md" target="_blank" rel="noopener">resultados da bancada</a>.</p>
 <p class="sub" style="font-size:.93rem">Fontes da Anthropic, em inglês, lidas em 22/12/2026: <a href="https://www.anthropic.com/news/claude-opus-5-6" target="_blank" rel="noopener">anúncio do Opus 5.6</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6" target="_blank" rel="noopener">como pedir ao Opus 5.6</a>. Projeto do INEMA, sem vínculo com a Anthropic.</p>
 </div></section>
 
