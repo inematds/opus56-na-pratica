@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Farol na Ilha</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #02040a; }
+  canvas { display: block; width: 100vw; height: 100vh; cursor: grab; touch-action: none; }
+  canvas:active { cursor: grabbing; }
+  #dica {
+    position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
+    font: 13px/1.4 system-ui, sans-serif; color: rgba(220,230,255,.55);
+    letter-spacing: .04em; pointer-events: none; transition: opacity 2s; user-select: none;
+  }
+  #erro {
+    position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+    color: #cfd8ff; font: 16px system-ui, sans-serif; text-align: center; padding: 20px;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="dica">arraste para girar a câmera</div>
+<div id="erro">Seu navegador não suporta WebGL, necessário para esta cena.</div>
+
+<script id="fs" type="x-shader/x-fragment">
+precision highp float;
+uniform vec2 R;
+uniform float T;
+uniform float Y;
+
+#define PI 3.14159265
+
+const vec3 MD = vec3(-0.5515, 0.361, -0.752);   // direção da lua
+const vec3 MC = vec3(0.55, 0.65, 0.90);         // cor da lua
+const vec3 LC = vec3(1.00, 0.82, 0.50);         // cor da lâmpada
+const vec3 LP = vec3(0.0, 5.08, 0.0);           // posição da lâmpada
+const vec3 HC = vec3(0.05, 0.07, 0.12);         // horizonte / neblina
+
+vec3 B1;
+vec3 B2;
+
+// ---------- ruído ----------
+float h21(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p+45.32); return fract(p.x*p.y); }
+float h31(vec3 p){ p = fract(p*0.3183099 + 0.1); p *= 17.0; return fract(p.x*p.y*p.z*(p.x+p.y+p.z)); }
+float n2(vec2 p){
+  vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(h21(i), h21(i+vec2(1,0)), f.x), mix(h21(i+vec2(0,1)), h21(i+vec2(1,1)), f.x), f.y);
+}
+float n3(vec3 p){
+  vec3 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f);
+  return mix(mix(mix(h31(i),             h31(i+vec3(1,0,0)), f.x),
+                 mix(h31(i+vec3(0,1,0)), h31(i+vec3(1,1,0)), f.x), f.y),
+             mix(mix(h31(i+vec3(0,0,1)), h31(i+vec3(1,0,1)), f.x),
+                 mix(h31(i+vec3(0,1,1)), h31(i+vec3(1,1,1)), f.x), f.y), f.z);
+}
+float fbm(vec2 p){
+  float s = 0.0, a = 0.5;
+  for (int i = 0; i < 5; i++){ s += a*n2(p); p = mat2(1.6, 1.2, -1.2, 1.6)*p; a *= 0.5; }
+  return s;
+}
+
+// ---------- mar ----------
+float sea(vec2 p, int oct){
+  float h = 0.0, a = 0.16, f = 0.55;
+  vec2 d = vec2(0.8, 0.6);
+  for (int i = 0; i < 7; i++){
+    if (i >= oct) break;
+    float x = dot(d, p)*f + T*(0.9 + 0.35*float(i)) + float(i)*1.7;
+    h += a*exp(sin(x) - 1.0);
+    d = mat2(0.7, 0.71, -0.71, 0.7)*d;
+    f *= 1.75; a *= 0.56;
+  }
+  return h - 0.12;
+}
+vec3 seaN(vec2 p, float e){
+  float h = sea(p, 7);
+  return normalize(vec3(h - sea(p+vec2(e,0.0), 7), e, h - sea(p+vec2(0.0,e), 7)));
+}
+float isectSea(vec3 ro, vec3 rd){
+  if (rd.y > -0.0005) return 1e5;
+  float tm = (0.30 - ro.y)/rd.y;
+  float tx = min((-0.15 - ro.y)/rd.y, 320.0);
+  vec3 pm = ro + rd*tm, px = ro + rd*tx;
+  float hm = pm.y - sea(pm.xz, 4);
+  float hx = px.y - sea(px.xz, 4);
+  if (hx > 0.0) return 1e5;
+  float t = tm;
+  for (int i = 0; i < 10; i++){
+    t = mix(tm, tx, hm/(hm - hx));
+    vec3 p = ro + rd*t;
+    float h = p.y - sea(p.xz, 4);
+    if (h < 0.0){ tx = t; hx = h; } else { tm = t; hm = h; }
+  }
+  return t;
+}
+
+// ---------- geometria ----------
+float smin(float a, float b, float k){ float h = clamp(0.5+0.5*(b-a)/k, 0.0, 1.0); return mix(b, a, h) - k*h*(1.0-h); }
+float smax(float a, float b, float k){ return -smin(-a, -b, k); }
+float sdEll(vec3 p, vec3 r){ float k0 = length(p/r); float k1 = length(p/(r*r)); return k0*(k0-1.0)/k1; }
+float sdBox(vec3 p, vec3 b){ vec3 q = abs(p)-b; return length(max(q,0.0)) + min(max(q.x, max(q.y,q.z)), 0.0); }
+
+float island(vec3 p){
+  float d = sdEll(p - vec3(0.3, -0.7, 0.2), vec3(5.0, 1.7, 4.2));
+  d = smin(d, sdEll(p - vec3(-2.6, -0.5, 1.8), vec3(2.2, 1.2, 1.8)), 0.8);
+  d += (n3(p*1.1) - 0.5)*0.7 + (n3(p*2.7) - 0.5)*0.25;
+  d = smax(d, p.y - 0.85, 0.35);
+  return d;
+}
+
+vec2 map(vec3 p){
+  vec2 r = vec2(island(p), 1.0);
+  float y = p.y;
+  float l = length(p.xz);
+
+  // base de pedra
+  float pl = max(l - 0.85, abs(y - 0.55) - 0.35);
+  if (pl < r.x) r = vec2(pl, 4.0);
+
+  // torre cônica
+  float rad = mix(0.62, 0.40, clamp((y - 0.9)/3.9, 0.0, 1.0));
+  float tw = max((l - rad)*0.95, max(0.5 - y, y - 4.8));
+  if (tw < r.x) r = vec2(tw, 3.0);
+
+  if (l < 1.0 && y > 4.5 && y < 6.2){
+    // varanda, corrimão e colunas
+    float g = max(l - 0.68, abs(y - 4.84) - 0.05);
+    g = min(g, length(vec2(l - 0.66, y - 5.08)) - 0.018);
+    float an = atan(p.z, p.x);
+    float sec = 6.2831853/16.0;
+    float aa = mod(an + sec*0.5, sec) - sec*0.5;
+    vec2 pq = vec2(cos(aa), sin(aa))*l;
+    g = min(g, max(length(pq - vec2(0.66, 0.0)) - 0.014, abs(y - 4.985) - 0.1));
+    if (g < r.x) r = vec2(g, 4.0);
+
+    // lanterna de vidro
+    float gl = max(l - 0.33, abs(y - 5.08) - 0.2);
+    if (gl < r.x) r = vec2(gl, 5.0);
+
+    // cúpula
+    float rf = max(dot(vec2(l, y - 5.75), normalize(vec2(0.47, 0.42))), 5.28 - y);
+    rf = min(rf, length(p - vec3(0.0, 5.8, 0.0)) - 0.05);
+    if (rf < r.x) r = vec2(rf, 6.0);
+  }
+
+  // casa do faroleiro
+  vec3 q = p - vec3(1.75, 0.0, -0.9);
+  float hb = sdBox(q - vec3(0.0, 0.6, 0.0), vec3(0.5, 0.4, 0.38));
+  if (hb < r.x) r = vec2(hb, 7.0);
+  vec3 qr = q - vec3(0.0, 1.0, 0.0);
+  float roof = max(abs(qr.z) - 0.46, max(0.75*abs(qr.x) + 0.66*qr.y - 0.42, -qr.y));
+  if (roof < r.x) r = vec2(roof, 8.0);
+
+  return r;
+}
+
+vec3 calcN(vec3 p){
+  vec2 e = vec2(0.002, -0.002);
+  return normalize(e.xyy*map(p+e.xyy).x + e.yyx*map(p+e.yyx).x +
+                   e.yxy*map(p+e.yxy).x + e.xxx*map(p+e.xxx).x);
+}
+
+vec2 march(vec3 ro, vec3 rd){
+  // esfera envolvente
+  vec3 oc = ro - vec3(0.0, 2.0, 0.0);
+  float b = dot(oc, rd), c = dot(oc, oc) - 7.5*7.5;
+  float disc = b*b - c;
+  if (disc < 0.0) return vec2(1e5, -1.0);
+  float t = max(-b - sqrt(disc), 0.0);
+  float tEnd = -b + sqrt(disc);
+  for (int i = 0; i < 120; i++){
+    vec3 p = ro + rd*t;
+    if (p.y < -0.4) break;
+    vec2 h = map(p);
+    if (h.x < 0.0008*t) return vec2(t, h.y);
+    t += h.x*0.75;
+    if (t > tEnd) break;
+  }
+  return vec2(1e5, -1.0);
+}
+
+float shadow(vec3 ro, vec3 rd){
+  float res = 1.0, t = 0.05;
+  for (int i = 0; i < 28; i++){
+    float h = map(ro + rd*t).x;
+    res = min(res, 10.0*h/t);
+    t += clamp(h, 0.05, 0.5);
+    if (res < 0.01 || t > 12.0) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+
+// ---------- luz do farol ----------
+float cone(vec3 v, float k){ return exp((dot(v, B1) - 1.0)*k) + exp((dot(v, B2) - 1.0)*k); }
+
+float beamVol(vec3 ro, vec3 rd, float tmax, vec3 b){
+  vec3 w = ro - LP;
+  float bb = dot(rd, b), d = dot(rd, w), e = dot(b, w);
+  float den = max(1.0 - bb*bb, 1e-4);
+  float s = clamp((bb*e - d)/den, 0.0, tmax);
+  vec3 p = ro + rd*s;
+  float u = dot(p - LP, b);
+  if (u < 0.0) return 0.0;
+  float dist = length(p - LP - b*u);
+  float wd = 0.10 + u*0.11;
+  float g = exp(-dist*dist/(wd*wd));
+  return g*(1.2/(1.0 + u*0.06))*smoothstep(0.0, 0.5, u);
+}
+
+// ---------- céu ----------
+vec3 sky(vec3 rd, float stars){
+  float y = max(rd.y, 0.0);
+  vec3 c = mix(HC, vec3(0.005, 0.01, 0.03), pow(y, 0.6));
+  float md = max(dot(rd, MD), 0.0);
+  c += MC*(pow(md, 8.0)*0.05 + pow(md, 90.0)*0.25);
+  if (rd.y > 0.0){
+    // estrelas
+    vec3 sp = rd*220.0;
+    float sh = h31(floor(sp));
+    float st = step(0.992, sh)*smoothstep(0.45, 0.1, length(fract(sp) - 0.5));
+    st *= 0.6 + 0.4*sin(T*3.0 + sh*400.0);
+    c += vec3(0.9, 0.95, 1.0)*st*stars*smoothstep(0.0, 0.15, rd.y);
+    // lua
+    float disc = smoothstep(0.9990, 0.9994, md);
+    c += vec3(1.0, 0.97, 0.9)*disc*(2.2 + 0.6*n2(rd.xy*900.0));
+    // nuvens
+    vec2 cp = rd.xz/(rd.y + 0.12)*1.2 + vec2(T*0.015, T*0.006);
+    float cl = fbm(cp);
+    float cm = smoothstep(0.45, 0.85, cl)*smoothstep(0.0, 0.25, rd.y);
+    vec3 cc = mix(vec3(0.025, 0.035, 0.06), MC*0.4, pow(md, 6.0)) * (0.6 + 0.6*(1.0 - cl));
+    c = mix(c, cc, cm*0.85);
+  }
+  return c;
+}
+
+void main(){
+  float a = T*0.7;
+  B1 = normalize(vec3( cos(a), -0.09,  sin(a)));
+  B2 = normalize(vec3(-cos(a), -0.09, -sin(a)));
+
+  vec2 uv = (gl_FragCoord.xy - 0.5*R)/R.y;
+  float ca = T*0.045 + Y + 0.6;
+  float rad = 15.5 + sin(T*0.07)*1.5;
+  vec3 ro = vec3(sin(ca)*rad, 2.6 + sin(T*0.11)*0.9, cos(ca)*rad);
+  vec3 ta = vec3(0.0, 2.3, 0.0);
+  vec3 w = normalize(ta - ro);
+  vec3 u = normalize(cross(w, vec3(0.0, 1.0, 0.0)));
+  vec3 v = cross(u, w);
+  vec3 rd = normalize(uv.x*u + uv.y*v + 1.7*w);
+
+  vec2 hs = march(ro, rd);
+  float tw = isectSea(ro, rd);
+  vec3 col;
+  float tH = 1e5;
+
+  if (hs.y > 0.0 && hs.x < tw){
+    // ----- sólidos -----
+    tH = hs.x;
+    vec3 p = ro + rd*hs.x;
+    vec3 n = calcN(p);
+    float m = hs.y;
+    vec3 alb = vec3(0.5);
+    vec3 emi = vec3(0.0);
+    float spec = 0.0;
+
+    if (m < 1.5){
+      float rn = n3(p*6.0);
+      alb = mix(vec3(0.16, 0.15, 0.14), vec3(0.28, 0.26, 0.24), rn);
+      float wet = smoothstep(0.5, 0.0, p.y);
+      alb *= 1.0 - 0.5*wet; spec = wet*0.8;
+      float gr = smoothstep(0.6, 0.85, n.y + (n2(p.xz*4.0) - 0.5)*0.3)*smoothstep(0.4, 0.7, p.y);
+      alb = mix(alb, vec3(0.09, 0.16, 0.06)*(0.7 + 0.6*rn), gr);
+    } else if (m < 3.5){
+      float st = step(0.5, fract((p.y - 0.9)/1.3));
+      alb = mix(vec3(0.85, 0.85, 0.82), vec3(0.6, 0.06, 0.05), st);
+      float ang = atan(p.z, p.x);
+      vec2 wq = vec2(fract(ang/(PI*0.5) + 0.12) - 0.5, fract((p.y - 1.6)/1.3 + 0.5) - 0.5);
+      float win = step(abs(wq.x), 0.07)*step(abs(wq.y), 0.08)*step(1.2, p.y)*step(p.y, 4.5);
+      alb = mix(alb, vec3(0.02), win);
+      emi = vec3(1.0, 0.7, 0.35)*0.5*win;
+      spec = 0.15;
+    } else if (m < 4.5){
+      alb = p.y < 1.0 ? vec3(0.33, 0.32, 0.30) : vec3(0.04, 0.045, 0.05);
+      spec = p.y < 1.0 ? 0.0 : 0.4;
+    } else if (m < 5.5){
+      float ang = atan(p.z, p.x);
+      float frame = step(fract(ang/(2.0*PI)*8.0), 0.07) + step(0.17, abs(p.y - 5.08));
+      vec3 dirOut = normalize(p - LP);
+      emi = LC*(1.6 + 7.0*cone(dirOut, 10.0))*(1.0 - clamp(frame, 0.0, 1.0)*0.95);
+      alb = vec3(0.02);
+    } else if (m < 6.5){
+      alb = vec3(0.35, 0.05, 0.04); spec = 0.35;
+    } else if (m < 7.5){
+      alb = vec3(0.70, 0.68, 0.60);
+      vec3 q = p - vec3(1.75, 0.6, -0.9);
+      float w1 = step(0.36, abs(q.z))*step(abs(abs(q.x) - 0.25), 0.08)*step(abs(q.y - 0.05), 0.1);
+      float w2 = step(0.48, abs(q.x))*step(abs(q.z), 0.09)*step(abs(q.y + 0.05), 0.15);
+      float wn = clamp(w1 + w2, 0.0, 1.0);
+      float flick = 0.85 + 0.15*sin(T*7.0 + sin(T*3.1)*2.0);
+      emi = vec3(1.0, 0.6, 0.25)*1.3*wn*flick;
+      alb *= 1.0 - wn;
+    } else {
+      alb = vec3(0.12, 0.12, 0.14); spec = 0.2;
+    }
+
+    float sh = shadow(p + n*0.01, MD);
+    float dif = max(dot(n, MD), 0.0)*sh;
+    vec3 lig = MC*0.9*dif + HC*(0.7 + 0.5*n.y);
+    vec3 lv = LP - p; float ld = length(lv); lv /= ld;
+    float bc = cone(-lv, 90.0);
+    lig += LC*max(dot(n, lv), 0.0)*(bc*4.0 + 0.8/(1.0 + ld*ld*0.6));
+    col = alb*lig + emi;
+    col += MC*pow(max(dot(reflect(rd, n), MD), 0.0), 30.0)*spec*sh*0.6;
+  } else if (tw < 1e4){
+    // ----- mar -----
+    tH = tw;
+    vec3 p = ro + rd*tw;
+    vec3 n = seaN(p.xz, 0.004 + tw*0.0025);
+    n = normalize(mix(n, vec3(0.0, 1.0, 0.0), smoothstep(20.0, 150.0, tw)*0.6));
+    float fr = 0.02 + 0.98*pow(1.0 - max(dot(n, -rd), 0.0), 5.0);
+    vec3 rf = reflect(rd, n);
+    vec3 rfs = vec3(rf.x, abs(rf.y), rf.z);
+    vec3 sk = sky(rfs, 0.4);
+    float hh = sea(p.xz, 4);
+    vec3 wc = vec3(0.004, 0.018, 0.032) +
+              vec3(0.0, 0.05, 0.06)*max(hh + 0.05, 0.0)*1.2*(0.3 + 0.7*max(dot(n, MD), 0.0));
+    col = mix(wc, sk, fr);
+    col += MC*pow(max(dot(rf, MD), 0.0), 400.0)*2.5;
+
+    // luz do farol sobre a água
+    vec3 lv = p - LP; float ld = length(lv); lv /= ld;
+    col += LC*cone(lv, 90.0)*(0.3 + 0.7*max(dot(n, -lv), 0.0))*3.0/(1.0 + ld*0.2);
+    col += LC*0.25/(1.0 + ld*ld*0.05);
+    float sp = pow(max(dot(rf, -lv), 0.0), 80.0);
+    col += LC*sp*(0.15 + 3.0*cone(lv, 20.0));
+
+    // espuma
+    float di = island(p);
+    float fm = smoothstep(0.8, 0.0, di + (n2(p.xz*3.0 + T*0.5) - 0.5)*0.5);
+    fm *= 0.55 + 0.45*sin(di*10.0 - T*2.5);
+    fm += smoothstep(0.13, 0.22, hh)*n2(p.xz*5.0 - T*0.3)*0.6;
+    vec3 fc = vec3(0.25, 0.30, 0.38)*(0.4 + 0.6*max(dot(n, MD), 0.0)) + LC*0.2/(1.0 + ld*ld*0.05);
+    col = mix(col, fc, clamp(fm, 0.0, 1.0)*0.75);
+  } else {
+    col = sky(rd, 1.0);
+  }
+
+  // neblina
+  if (tH < 1e4) col = mix(col, HC, 1.0 - exp(-tH*0.012));
+
+  // feixes volumétricos
+  col += LC*0.35*(beamVol(ro, rd, tH, B1) + beamVol(ro, rd, tH, B2));
+
+  // brilho da lâmpada
+  vec3 tl = LP - ro; float dl = length(tl); tl /= dl;
+  float c2 = max(dot(rd, tl), 0.0);
+  float face = cone(-tl, 14.0);
+  float vis = step(dl - 0.6, tH);
+  col += LC*(pow(c2, 3000.0)*1.5*vis + pow(c2, 300.0)*0.25 + pow(c2, 40.0)*0.04)*(0.3 + face*4.0);
+
+  // finalização
+  col = 1.0 - exp(-col*1.6);
+  col = pow(col, vec3(0.4545));
+  vec2 q = gl_FragCoord.xy/R;
+  col *= 0.55 + 0.45*pow(16.0*q.x*q.y*(1.0 - q.x)*(1.0 - q.y), 0.2);
+  col += (h21(gl_FragCoord.xy + fract(T)) - 0.5)/255.0;
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(function () {
+  const canvas = document.getElementById('c');
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, preserveDrawingBuffer: false })
+          || canvas.getContext('experimental-webgl');
+  if (!gl) { document.getElementById('erro').style.display = 'flex'; return; }
+
+  const vsSrc = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0.0, 1.0); }';
+  const fsSrc = document.getElementById('fs').textContent;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.error(gl.getShaderInfoLog(s));
+      document.getElementById('erro').textContent = 'Erro ao compilar o shader.';
+      document.getElementById('erro').style.display = 'flex';
+      throw new Error('shader');
+    }
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'a');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uR = gl.getUniformLocation(prog, 'R');
+  const uT = gl.getUniformLocation(prog, 'T');
+  const uY = gl.getUniformLocation(prog, 'Y');
+
+  // resolução adaptativa
+  let scale = 1;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5) * scale;
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w; canvas.height = h;
+      gl.viewport(0, 0, w, h);
+    }
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  // arrastar para girar
+  let yaw = 0, yawVel = 0, dragging = false, lastX = 0;
+  const dica = document.getElementById('dica');
+  setTimeout(() => { dica.style.opacity = 0; }, 5000);
+  canvas.addEventListener('pointerdown', e => {
+    dragging = true; lastX = e.clientX; canvas.setPointerCapture(e.pointerId);
+    dica.style.opacity = 0;
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    yawVel = -dx * 0.005;
+    yaw += yawVel;
+  });
+  const stop = () => { dragging = false; };
+  canvas.addEventListener('pointerup', stop);
+  canvas.addEventListener('pointercancel', stop);
+
+  const t0 = performance.now();
+  let last = t0, acc = 0, frames = 0;
+
+  function frame(now) {
+    const dt = now - last; last = now;
+    if (!dragging) { yaw += yawVel; yawVel *= 0.93; }
+
+    // reduz a resolução se estiver lento
+    if (dt < 250) { acc += dt; frames++; }
+    if (frames >= 40) {
+      const avg = acc / frames;
+      if (avg > 26 && scale > 0.45) { scale *= 0.85; resize(); }
+      acc = 0; frames = 0;
+    }
+
+    gl.uniform2f(uR, canvas.width, canvas.height);
+    gl.uniform1f(uT, (now - t0) / 1000);
+    gl.uniform1f(uY, yaw);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

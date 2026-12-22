@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Farol na Ilha</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+  }
+  canvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+  }
+  .erro {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #9ab;
+    font: 16px/1.5 system-ui, sans-serif;
+    text-align: center;
+    padding: 2em;
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<script id="vs" type="x-shader/x-vertex">
+attribute vec2 aPos;
+void main(){ gl_Position = vec4(aPos, 0.0, 1.0); }
+</script>
+
+<script id="fs" type="x-shader/x-fragment">
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
+precision mediump float;
+#endif
+
+uniform vec2  uRes;
+uniform float uTime;
+uniform vec2  uMouse;
+
+#define T uTime
+#define PI 3.14159265
+#define TAU 6.2831853
+
+vec3 MOON;
+vec3 LAMP;
+vec3 B1;
+vec3 B2;
+vec3 HPOS;
+
+const vec3 BEAMCOL = vec3(1.0, 0.84, 0.58);
+const vec3 MOONCOL = vec3(0.50, 0.58, 0.82);
+const vec3 SKYAMB  = vec3(0.045, 0.06, 0.105);
+const vec3 WARM    = vec3(1.0, 0.55, 0.22);
+const mat2 M2 = mat2(0.8, 0.6, -0.6, 0.8);
+const mat2 OCTM = mat2(1.6, 1.2, -1.2, 1.6);
+
+// ---------------------------------------------------------------- ruído
+float hash12(vec2 p){
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float hash13(vec3 p){
+  vec3 p3 = fract(p * 0.1031);
+  p3 += dot(p3, p3.zyx + 31.32);
+  return fract((p3.x + p3.y) * p3.z);
+}
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash12(i), hash12(i + vec2(1.0, 0.0)), u.x),
+             mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p){
+  float f = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++){ f += a * noise(p); p = M2 * p * 2.03; a *= 0.5; }
+  return f / 0.9375;
+}
+vec2 r2(vec2 v, float a){ float c = cos(a), s = sin(a); return vec2(c*v.x - s*v.y, s*v.x + c*v.y); }
+float angDiff(float a, float b){ return mod(a - b + PI, TAU) - PI; }
+
+// ---------------------------------------------------------------- mar
+float seaOct(vec2 uv, float choppy){
+  uv += noise(uv);
+  vec2 wv = 1.0 - abs(sin(uv));
+  vec2 swv = abs(cos(uv));
+  wv = mix(wv, swv, wv);
+  return pow(1.0 - pow(wv.x * wv.y, 0.65), choppy);
+}
+float seaH(vec2 p){
+  float freq = 0.22, amp = 0.32, ch = 4.0, h = 0.0, st = T * 0.75;
+  vec2 uv = p; uv.x *= 0.75;
+  for (int i = 0; i < 3; i++){
+    float d = seaOct((uv + st) * freq, ch) + seaOct((uv - st) * freq, ch);
+    h += d * amp; uv = OCTM * uv; freq *= 1.9; amp *= 0.22; ch = mix(ch, 1.0, 0.2);
+  }
+  return h - 0.28;
+}
+float seaHD(vec2 p){
+  float freq = 0.22, amp = 0.32, ch = 4.0, h = 0.0, st = T * 0.75;
+  vec2 uv = p; uv.x *= 0.75;
+  for (int i = 0; i < 5; i++){
+    float d = seaOct((uv + st) * freq, ch) + seaOct((uv - st) * freq, ch);
+    h += d * amp; uv = OCTM * uv; freq *= 1.9; amp *= 0.22; ch = mix(ch, 1.0, 0.2);
+  }
+  return h - 0.28;
+}
+
+// ---------------------------------------------------------------- ilha
+float islandH(vec2 p){
+  vec2 w = p + (vec2(noise(p * 0.22), noise(p * 0.22 + vec2(7.3, 2.1))) - 0.5) * 3.0;
+  float r = length(w);
+  float h = mix(-2.2, 2.45, smoothstep(8.2, 3.9, r));
+  float rough = smoothstep(3.0, 5.2, length(p));
+  h += (fbm(p * 0.55) - 0.5) * 2.4 * rough;
+  h += (noise(p * 2.2) - 0.5) * 0.35 * rough + (noise(p * 1.3) - 0.5) * 0.1;
+  h = max(h, 1.4 - length(p - vec2(9.6, -4.2)) * 0.9 + (noise(p * 1.7) - 0.5) * 0.9);
+  h = max(h, 0.9 - length(p - vec2(-7.8, 7.4)) * 1.0 + (noise(p * 2.0) - 0.5) * 0.7);
+  h = max(h, 0.6 - length(p - vec2(-10.5, -6.0)) * 0.8 + (noise(p * 2.3) - 0.5) * 0.6);
+  return h;
+}
+
+// ---------------------------------------------------------------- SDFs
+float sdCylY(vec3 p, float r, float y0, float y1){
+  float d = length(p.xz) - r;
+  float dy = max(y0 - p.y, p.y - y1);
+  return min(max(d, dy), 0.0) + length(max(vec2(d, dy), 0.0));
+}
+float sdBox(vec3 p, vec3 b){
+  vec3 q = abs(p) - b;
+  return length(max(q, 0.0)) + min(max(q.x, max(q.y, q.z)), 0.0);
+}
+vec2 opU(vec2 a, vec2 b){ return a.x < b.x ? a : b; }
+
+vec2 map(vec3 p){
+  float dTer = p.y > 3.0 ? p.y - 2.9 : (p.y - islandH(p.xz)) * 0.35;
+  vec2 res = vec2(dTer, 1.0);
+
+  // farol
+  vec3 q = p - vec3(0.0, 2.3, 0.0);
+  float s = length(q.xz);
+  float bnd = max(s - 1.4, max(-q.y - 0.7, q.y - 9.3));
+  if (bnd < 0.3){
+    float rt = 0.95 - 0.045 * q.y;
+    float d = max((s - rt) * 0.995, max(-q.y - 0.2, q.y - 7.0));
+    res = opU(res, vec2(d, 2.0));
+
+    d = sdCylY(q, 1.25, -0.7, 0.3);
+    d = min(d, sdCylY(q, 1.32, 0.22, 0.32));
+    res = opU(res, vec2(d, 4.0));
+
+    // galeria, mísula, guarda-corpo, aros da lanterna, para-raios
+    d = sdCylY(q, 1.03, 7.0, 7.16);
+    d = min(d, max(s - (0.64 + (q.y - 6.55) * 0.8), max(6.55 - q.y, q.y - 7.0)) * 0.75);
+    d = min(d, length(vec2(s - 0.98, q.y - 7.62)) - 0.028);
+    d = min(d, length(vec2(s - 0.98, q.y - 7.39)) - 0.013);
+    float an = TAU / 22.0;
+    float a = atan(q.z, q.x);
+    a = mod(a + an * 0.5, an) - an * 0.5;
+    vec2 pr = vec2(cos(a), sin(a)) * s;
+    d = min(d, max(length(pr - vec2(0.98, 0.0)) - 0.014, abs(q.y - 7.39) - 0.23));
+    d = min(d, sdCylY(q, 0.6, 7.14, 7.24));
+    d = min(d, sdCylY(q, 0.6, 8.04, 8.12));
+    d = min(d, length(q - vec3(0.0, 8.9, 0.0)) - 0.085);
+    d = min(d, sdCylY(q, 0.022, 8.6, 9.25));
+    res = opU(res, vec2(d, 3.0));
+
+    d = sdCylY(q, 0.56, 7.16, 8.1);
+    res = opU(res, vec2(d, 5.0));
+
+    float y = q.y - 8.1;
+    d = max(((s - 0.76) * 0.72 + y * 0.76) / 1.0469, -y);
+    res = opU(res, vec2(d, 6.0));
+  } else {
+    res.x = min(res.x, bnd);
+  }
+
+  // casa do faroleiro
+  vec3 h = p - HPOS;
+  float hb = length(h) - 2.0;
+  if (hb < 0.3){
+    h.xz = r2(h.xz, 0.6);
+    float d = sdBox(h - vec3(0.0, 0.2, 0.0), vec3(0.85, 0.8, 0.7)) - 0.01;
+    res = opU(res, vec2(d, 8.0));
+    vec3 qr = h - vec3(0.0, 1.0, 0.0);
+    d = max(max(abs(qr.x) * 0.6 + qr.y * 0.8 - 0.58, -qr.y), abs(qr.z) - 0.84);
+    res = opU(res, vec2(d, 7.0));
+    d = sdBox(h - vec3(0.45, 1.45, 0.3), vec3(0.1, 0.35, 0.1));
+    res = opU(res, vec2(d, 4.0));
+  } else {
+    res.x = min(res.x, hb);
+  }
+  return res;
+}
+
+vec3 calcNormal(vec3 p, float t){
+  float e = 0.0006 * t + 0.001;
+  vec2 k = vec2(1.0, -1.0);
+  return normalize(k.xyy * map(p + k.xyy * e).x + k.yyx * map(p + k.yyx * e).x +
+                   k.yxy * map(p + k.yxy * e).x + k.xxx * map(p + k.xxx * e).x);
+}
+
+vec2 traceScene(vec3 ro, vec3 rd, float tmax){
+  vec3 bmin = vec3(-13.0, -2.5, -13.0), bmax = vec3(13.0, 11.6, 13.0);
+  vec3 inv = 1.0 / rd;
+  vec3 t0 = (bmin - ro) * inv, t1 = (bmax - ro) * inv;
+  vec3 tn = min(t0, t1), tf = max(t0, t1);
+  float tN = max(max(tn.x, tn.y), tn.z), tF = min(min(tf.x, tf.y), tf.z);
+  if (tF < 0.0 || tN > tF) return vec2(-1.0);
+  float t = max(tN, 0.0);
+  tmax = min(tmax, tF);
+  for (int i = 0; i < 170; i++){
+    vec2 h = map(ro + rd * t);
+    if (h.x < 0.0012 * t) return vec2(t, h.y);
+    t += h.x;
+    if (t > tmax) break;
+  }
+  return vec2(-1.0);
+}
+
+float traceSea(vec3 ro, vec3 rd){
+  if (rd.y > -0.0002) return -1.0;
+  float t = max(0.0, (ro.y - 0.6) / -rd.y);
+  float tp = t;
+  for (int i = 0; i < 100; i++){
+    vec3 p = ro + rd * t;
+    float d = p.y - seaH(p.xz);
+    if (d < 0.0){
+      float a = tp, b = t;
+      for (int j = 0; j < 6; j++){
+        float m = 0.5 * (a + b);
+        vec3 q = ro + rd * m;
+        if (q.y - seaH(q.xz) < 0.0) b = m; else a = m;
+      }
+      return 0.5 * (a + b);
+    }
+    tp = t;
+    t += clamp(d * 0.5 / max(-rd.y, 0.02), 0.02 + t * 0.003, 3.5);
+    if (t > 600.0) break;
+  }
+  return ro.y / -rd.y;
+}
+
+float softShadow(vec3 ro, vec3 rd){
+  float res = 1.0, t = 0.06;
+  for (int i = 0; i < 40; i++){
+    float h = map(ro + rd * t).x;
+    res = min(res, 9.0 * h / t);
+    t += clamp(h, 0.03, 0.7);
+    if (res < 0.002 || t > 22.0) break;
+  }
+  return clamp(res, 0.0, 1.0);
+}
+
+float calcAO(vec3 p, vec3 n){
+  float o = 0.0, sc = 1.0;
+  for (int i = 0; i < 5; i++){
+    float h = 0.02 + 0.13 * float(i);
+    float d = map(p + n * h).x;
+    o += (h - d) * sc; sc *= 0.72;
+  }
+  return clamp(1.0 - 1.6 * o, 0.0, 1.0);
+}
+
+// ---------------------------------------------------------------- luz do farol
+float beamAt(vec3 p){
+  vec3 v = p - LAMP;
+  float d = length(v);
+  vec3 dir = v / max(d, 1e-3);
+  float c1 = dot(dir, B1), c2 = dot(dir, B2);
+  float b = exp((c1 - 1.0) * 340.0) + exp((c2 - 1.0) * 340.0);
+  b += 0.22 * (exp((c1 - 1.0) * 45.0) + exp((c2 - 1.0) * 45.0));
+  return b * smoothstep(0.45, 0.9, d) / (1.0 + d * 0.055);
+}
+float facing(vec3 w){ // quanto um facho aponta na direção w
+  return exp((dot(w, B1) - 1.0) * 28.0) + exp((dot(w, B2) - 1.0) * 28.0);
+}
+
+// ---------------------------------------------------------------- céu
+vec3 skyCol(vec3 rd, float withStars){
+  float y = rd.y, yy = max(y, 0.0);
+  vec3 col = mix(vec3(0.075, 0.095, 0.17), vec3(0.005, 0.01, 0.032), pow(yy, 0.42));
+
+  vec2 az = normalize(vec2(0.82, 0.57));
+  float g = max(dot(normalize(rd.xz + 1e-5), az), 0.0);
+  col += vec3(0.42, 0.16, 0.07) * pow(g, 4.0) * exp(-yy * 10.0) * 0.75;
+  col += vec3(0.12, 0.06, 0.10) * pow(g, 1.5) * exp(-yy * 3.5) * 0.45;
+
+  float md = dot(rd, MOON);
+
+  if (withStars > 0.5 && y > 0.0){
+    vec3 sp = rd * 230.0;
+    vec3 c = floor(sp);
+    vec3 f = fract(sp) - 0.5;
+    float hs = hash13(c);
+    if (hs > 0.984){
+      vec3 o = (vec3(hash13(c + 1.3), hash13(c + 2.7), hash13(c + 5.1)) - 0.5) * 0.55;
+      float d = length(f - o);
+      float tw = 0.55 + 0.45 * sin(T * (1.5 + hs * 6.0) + hs * 180.0);
+      float b = (hs - 0.984) / 0.016;
+      vec3 sc = mix(vec3(1.0, 0.85, 0.7), vec3(0.75, 0.85, 1.0), hash13(c + 9.1));
+      col += sc * smoothstep(0.22, 0.0, d) * (0.25 + 1.6 * b * b) * tw * smoothstep(0.03, 0.3, y);
+    }
+    // faixa leitosa sutil
+    float mw = exp(-pow(dot(rd, normalize(vec3(0.3, 0.6, 0.75))) * 3.2, 2.0));
+    col += vec3(0.05, 0.055, 0.075) * mw * fbm(rd.xz * 6.0 + rd.y * 3.0) * smoothstep(0.05, 0.4, y);
+  }
+
+  // lua
+  float disk = smoothstep(0.99955, 0.99968, md);
+  vec3 mt = vec3(0.95, 0.93, 0.86) * (0.72 + 0.28 * fbm(rd.xy * 520.0 + rd.z * 300.0));
+  col = mix(col, mt * 1.6, disk);
+
+  // nuvens
+  if (y > 0.0){
+    vec2 cuv = rd.xz / (y + 0.12) * 1.1 + vec2(T * 0.010, T * 0.004);
+    float c = fbm(cuv * 1.2 + fbm(cuv * 0.6) * 0.8);
+    float cov = smoothstep(0.48, 0.85, c) * smoothstep(0.0, 0.22, y);
+    float lit = pow(max(md, 0.0), 5.0);
+    vec3 cc = mix(vec3(0.025, 0.03, 0.05), vec3(0.32, 0.34, 0.42), lit * (1.0 - smoothstep(0.6, 0.95, c) * 0.5));
+    cc += vec3(0.20, 0.08, 0.04) * pow(g, 3.0) * exp(-yy * 6.0);
+    col = mix(col, cc, cov * 0.9);
+  }
+
+  col += MOONCOL * (pow(max(md, 0.0), 60.0) * 0.08 + pow(max(md, 0.0), 8.0) * 0.03);
+  return col;
+}
+
+vec3 fogCol(vec3 rd){
+  vec3 h = normalize(vec3(rd.x, 0.0, rd.z) + 1e-5);
+  return skyCol(h, 0.0) * 0.95;
+}
+
+// ---------------------------------------------------------------- materiais
+float winMask(float a, float s, float y, float wa, float wy, float pad){
+  float dx = abs(angDiff(a, wa)) * s;
+  return step(dx, 0.11 + pad) * step(abs(y - wy), 0.2 + pad);
+}
+
+vec3 houseWorld(vec3 l){ vec2 xz = r2(l.xz, -0.6); return HPOS + vec3(xz.x, l.y, xz.y); }
+
+vec3 shadeSolid(vec3 p, vec3 rd, float id, float t){
+  vec3 n = calcNormal(p, t);
+  vec3 q = p - vec3(0.0, 2.3, 0.0);
+  float a = atan(q.z, q.x);
+  float s = length(q.xz);
+  vec3 alb = vec3(0.5);
+  float sp = 0.1, shin = 24.0;
+  vec3 em = vec3(0.0);
+
+  if (id > 4.5 && id < 5.5){
+    // lanterna de vidro
+    float face = facing(-rd);
+    float lens = exp(-pow((q.y - 7.62) * 4.5, 2.0));
+    vec3 e = BEAMCOL * (1.3 + lens * (1.5 + 9.0 * face));
+    float m = abs(fract(a * 10.0 / TAU) - 0.5);
+    float bar = smoothstep(0.43, 0.47, m) + smoothstep(0.03, 0.012, abs(q.y - 7.62)) * 0.0;
+    bar = max(bar, smoothstep(0.025, 0.01, abs(q.y - 7.9)));
+    vec3 metal = vec3(0.03) + BEAMCOL * 0.06;
+    vec3 refl = skyCol(reflect(rd, n), 0.0) * 0.3;
+    return mix(e + refl, metal, bar);
+  }
+
+  if (id < 1.5){
+    float nz = fbm(p.xz * 1.6 + p.y * 0.7);
+    vec3 rock = mix(vec3(0.10, 0.095, 0.09), vec3(0.22, 0.2, 0.18), nz);
+    rock *= 0.65 + 0.6 * noise(p.xz * 7.0 + p.y * 4.0);
+    vec3 grass = mix(vec3(0.045, 0.08, 0.03), vec3(0.10, 0.13, 0.05), noise(p.xz * 3.0));
+    grass = mix(grass, vec3(0.14, 0.13, 0.08), smoothstep(0.55, 0.8, noise(p.xz * 1.4 + 3.0)) * 0.6);
+    float gm = smoothstep(0.62, 0.86, n.y) * smoothstep(0.9, 1.7, p.y);
+    alb = mix(rock, grass, gm);
+    float wet = 1.0 - smoothstep(0.05, 0.9, p.y - seaH(p.xz) * 0.5);
+    alb *= 1.0 - 0.55 * wet;
+    sp = mix(0.04, 0.7, wet); shin = mix(10.0, 60.0, wet);
+  } else if (id < 2.5){
+    float band = mod(floor(q.y / 1.4), 2.0);
+    alb = band < 0.5 ? vec3(0.82, 0.8, 0.74) : vec3(0.58, 0.07, 0.05);
+    alb *= 0.9 + 0.15 * noise(vec2(a * 12.0, q.y * 5.0));
+    sp = 0.15; shin = 30.0;
+    // porta
+    float dd = abs(angDiff(a, 0.6)) * s;
+    if (dd < 0.25 && q.y < 1.15){
+      alb = vec3(0.28);
+      if (dd < 0.2 && q.y < 1.07) alb = vec3(0.10, 0.06, 0.035) * (0.8 + 0.4 * step(0.5, fract(dd * 20.0)));
+    }
+    // janelas
+    float w1 = winMask(a, s, q.y, -2.3, 2.5, 0.0), f1 = winMask(a, s, q.y, -2.3, 2.5, 0.04);
+    float w2 = winMask(a, s, q.y, 1.5, 4.3, 0.0),  f2 = winMask(a, s, q.y, 1.5, 4.3, 0.04);
+    float w3 = winMask(a, s, q.y, -0.6, 5.7, 0.0), f3 = winMask(a, s, q.y, -0.6, 5.7, 0.04);
+    float fr = max(max(f1, f2), f3);
+    if (fr > 0.5) alb = vec3(0.85);
+    float flick = 0.85 + 0.15 * noise(vec2(T * 4.0, 1.0));
+    if (w1 > 0.5){ alb = vec3(0.02); em = WARM * 1.6 * flick; }
+    if (w2 > 0.5){ alb = vec3(0.02); sp = 0.8; }
+    if (w3 > 0.5){ alb = vec3(0.02); em = WARM * 0.9; }
+  } else if (id < 3.5){
+    alb = vec3(0.03, 0.035, 0.04); sp = 0.7; shin = 50.0;
+  } else if (id < 4.5){
+    alb = vec3(0.36, 0.34, 0.31) * (0.75 + 0.35 * noise(p.xz * 9.0 + p.y * 9.0));
+    sp = 0.05;
+  } else if (id < 6.5){
+    alb = vec3(0.32, 0.045, 0.035); sp = 0.6; shin = 40.0;
+  } else if (id < 7.5){
+    vec3 h = p - HPOS; h.xz = r2(h.xz, 0.6);
+    alb = vec3(0.07, 0.075, 0.085) * (0.8 + 0.3 * step(0.5, fract(h.y * 9.0)));
+    sp = 0.35;
+  } else {
+    vec3 h = p - HPOS; h.xz = r2(h.xz, 0.6);
+    alb = vec3(0.72, 0.7, 0.64) * (0.85 + 0.2 * noise(h.xy * 6.0 + h.z * 6.0));
+    alb *= 1.0 - 0.4 * smoothstep(0.1, -0.4, h.y);
+    // janelas nas faces z
+    if (abs(h.z) > 0.69){
+      float wx = abs(abs(h.x) - 0.42);
+      if (wx < 0.2 && abs(h.y - 0.48) < 0.25){
+        alb = vec3(0.85);
+        if (wx < 0.16 && abs(h.y - 0.48) < 0.21){
+          alb = vec3(0.02);
+          float cross_ = step(abs(wx - 0.0), 0.012) + step(abs(h.y - 0.48), 0.012);
+          em = WARM * (1.4 + 0.2 * noise(vec2(T * 3.0, 4.0))) * (1.0 - clamp(cross_, 0.0, 1.0));
+        }
+      }
+    }
+    // porta na face -x
+    if (h.x < -0.84 && abs(h.z) < 0.2 && h.y < 0.72) alb = vec3(0.12, 0.07, 0.04);
+  }
+
+  float sh = softShadow(p + n * 0.02, MOON);
+  float ao = calcAO(p, n);
+  float dif = max(dot(n, MOON), 0.0) * sh;
+  vec3 col = alb * (MOONCOL * dif * 1.1 + SKYAMB * (0.55 + 0.45 * n.y) * ao +
+                    vec3(0.02, 0.025, 0.03) * max(-n.y, 0.0) * ao);
+  vec3 ref = reflect(rd, n);
+  col += MOONCOL * pow(max(dot(ref, MOON), 0.0), shin) * sp * sh * 0.8;
+
+  // lâmpada (luz pontual + facho)
+  vec3 lv = LAMP - p; float ld = length(lv); lv /= ld;
+  float ldif = max(dot(n, lv), 0.0);
+  vec3 lampL = BEAMCOL * (1.1 / (1.0 + ld * ld * 0.35) + beamAt(p) * 2.5);
+  col += alb * ldif * lampL;
+  col += lampL * pow(max(dot(ref, lv), 0.0), shin) * sp * 0.5;
+
+  // luz das janelas da casa
+  vec3 wl1 = houseWorld(vec3(0.0, 0.45, 1.05)) - p;
+  vec3 wl2 = houseWorld(vec3(0.0, 0.45, -1.05)) - p;
+  float d1 = length(wl1), d2 = length(wl2);
+  col += alb * WARM * (max(dot(n, wl1 / d1), 0.0) / (1.0 + d1 * d1 * 2.5) +
+                       max(dot(n, wl2 / d2), 0.0) / (1.0 + d2 * d2 * 2.5)) * 1.2;
+  // luz da janela da torre
+  vec3 tw = vec3(cos(-2.3) * 1.1, 2.3 + 2.5, sin(-2.3) * 1.1) - p;
+  float d3 = length(tw);
+  col += alb * WARM * max(dot(n, tw / d3), 0.0) / (1.0 + d3 * d3 * 3.0) * 0.8;
+
+  return col + em;
+}
+
+vec3 shadeSea(vec3 ro, vec3 rd, float t){
+  vec3 p = ro + rd * t;
+  float e = 0.004 + t * 0.0018;
+  float h = seaHD(p.xz);
+  vec3 n = normalize(vec3(h - seaHD(p.xz + vec2(e, 0.0)), e, h - seaHD(p.xz + vec2(0.0, e))));
+  n = normalize(mix(n, vec3(0.0, 1.0, 0.0), smoothstep(40.0, 260.0, t) * 0.7));
+
+  float fres = pow(clamp(1.0 - dot(n, -rd), 0.0, 1.0), 4.0) * 0.85 + 0.02;
+  vec3 refl = reflect(rd, n); refl.y = abs(refl.y);
+  vec3 rc = skyCol(refl, 0.0);
+
+  vec3 lv = LAMP - p; float ldist = length(lv); lv /= ldist;
+  float lf = facing(-lv);
+  float rl = max(dot(refl, lv), 0.0);
+  rc += BEAMCOL * (pow(rl, 900.0) * (4.0 + 80.0 * lf) + pow(rl, 60.0) * (0.15 + 2.5 * lf));
+  rc += MOONCOL * (pow(max(dot(refl, MOON), 0.0), 300.0) * 5.0 + pow(max(dot(refl, MOON), 0.0), 30.0) * 0.25);
+
+  float md = max(dot(n, MOON), 0.0);
+  vec3 body = vec3(0.003, 0.014, 0.025);
+  body += vec3(0.008, 0.05, 0.055) * max(h + 0.3, 0.0) * (0.25 + 0.75 * md);
+  body += BEAMCOL * vec3(0.3, 0.6, 0.6) * (0.25 / (1.0 + ldist * ldist * 0.01)) * 0.08;
+  body += BEAMCOL * beamAt(p) * 0.15;
+
+  vec3 col = mix(body, rc, fres);
+
+  // espuma
+  float foam = 0.0;
+  if (length(p.xz) < 14.0){
+    float hI = islandH(p.xz);
+    float shore = smoothstep(-1.5, 0.0, hI);
+    float fn = noise(p.xz * 2.4 + vec2(T * 0.35, -T * 0.25)) * 0.6 +
+               0.4 * (0.5 + 0.5 * sin(hI * 7.0 - T * 1.7));
+    foam = shore * smoothstep(0.55, 0.85, fn + shore * 0.3);
+  }
+  float crest = smoothstep(0.16, 0.42, h) * smoothstep(0.35, 0.75, noise(p.xz * 3.0 + T * 0.4));
+  foam = max(foam, crest * smoothstep(90.0, 15.0, t));
+  vec3 fcol = vec3(0.55, 0.6, 0.68) * (0.12 + 0.55 * md) + SKYAMB + BEAMCOL * (beamAt(p) * 1.5 + 0.6 / (1.0 + ldist * ldist * 0.05));
+  col = mix(col, fcol, foam * 0.75);
+  return col;
+}
+
+vec3 volBeam(vec3 ro, vec3 rd, float tEnd, float jit){
+  tEnd = min(tEnd, 120.0);
+  const int N = 64;
+  float dt = tEnd / float(N);
+  float t = dt * jit;
+  float acc = 0.0;
+  for (int i = 0; i < N; i++){
+    vec3 p = ro + rd * t;
+    float dens = exp(-max(p.y, 0.0) * 0.06) * (0.8 + 0.4 * noise(p.xz * 0.15 + T * 0.05));
+    acc += beamAt(p) * dens * exp(-t * 0.008);
+    t += dt;
+  }
+  return BEAMCOL * acc * dt;
+}
+
+vec3 aces(vec3 x){ return clamp((x * (2.51 * x + 0.03)) / (x * (2.43 * x + 0.59) + 0.14), 0.0, 1.0); }
+
+void main(){
+  MOON = normalize(vec3(-0.55, 0.28, -0.79));
+  LAMP = vec3(0.0, 9.92, 0.0);
+  HPOS = vec3(2.5, 2.4, 1.7);
+  float ba = T * 0.85;
+  B1 = normalize(vec3(cos(ba), -0.035, sin(ba)));
+  B2 = normalize(vec3(-cos(ba), -0.035, -sin(ba)));
+
+  vec2 fc = gl_FragCoord.xy;
+  vec2 uv = (2.0 * fc - uRes) / max(uRes.y, uRes.x * 0.5625);
+
+  float ang = T * 0.035 + 0.9 + uMouse.x * 0.9;
+  float rad = 27.0;
+  vec3 ro = vec3(sin(ang) * rad, 4.3 + uMouse.y * 2.6 + sin(T * 0.45) * 0.18, cos(ang) * rad);
+  vec3 ta = vec3(0.0, 5.3, 0.0);
+  vec3 cw = normalize(ta - ro);
+  float roll = sin(T * 0.37) * 0.008;
+  vec3 cu = normalize(cross(cw, vec3(sin(roll), cos(roll), 0.0)));
+  vec3 cv = cross(cu, cw);
+  float fl = 1.75;
+  vec3 rd = normalize(uv.x * cu + uv.y * cv + fl * cw);
+
+  float tSea = traceSea(ro, rd);
+  vec2 hit = traceScene(ro, rd, tSea > 0.0 ? tSea : 300.0);
+
+  vec3 col; float tEnd;
+  if (hit.x > 0.0){
+    col = shadeSolid(ro + rd * hit.x, rd, hit.y, hit.x);
+    tEnd = hit.x;
+  } else if (tSea > 0.0){
+    col = shadeSea(ro, rd, tSea);
+    tEnd = tSea;
+  } else {
+    col = skyCol(rd, 1.0);
+    tEnd = 1000.0;
+  }
+  if (tEnd < 999.0){
+    col = mix(col, fogCol(rd), 1.0 - exp(-tEnd * 0.0085));
+  }
+
+  float jit = hash12(fc + fract(T * 7.13) * 117.0);
+  col += volBeam(ro, rd, tEnd, jit) * 0.3;
+
+  // brilho da lâmpada
+  vec3 toL = LAMP - ro; float dL = length(toL); toL /= dL;
+  float ca = dot(rd, toL);
+  float face = facing(-toL);
+  float vis = (hit.x < 0.0 || hit.x > dL - 0.8) ? 1.0 : 0.0;
+  col += BEAMCOL * exp((ca - 1.0) * 30000.0) * (1.0 + 8.0 * face) * vis;
+  col += BEAMCOL * (exp((ca - 1.0) * 2500.0) * 0.35 + exp((ca - 1.0) * 200.0) * 0.06) * (0.3 + 4.0 * face);
+  vec3 lc = vec3(dot(toL, cu), dot(toL, cv), dot(toL, cw));
+  if (lc.z > 0.0){
+    vec2 lp = lc.xy / lc.z * fl;
+    vec2 d = uv - lp;
+    col += BEAMCOL * vec3(0.8, 0.9, 1.0) * exp(-abs(d.y) * 110.0) * exp(-abs(d.x) * 2.2) * face * 0.5;
+  }
+
+  // pós
+  col *= 1.55;
+  col = aces(col);
+  col = pow(col, vec3(1.0 / 2.2));
+  vec2 q = fc / uRes;
+  col *= 0.35 + 0.65 * pow(16.0 * q.x * q.y * (1.0 - q.x) * (1.0 - q.y), 0.18);
+  col += (hash12(fc + T * 61.0) - 0.5) / 128.0;
+  col *= smoothstep(0.0, 3.0, T);
+  gl_FragColor = vec4(col, 1.0);
+}
+</script>
+
+<script>
+(function(){
+  const canvas = document.getElementById('c');
+  const gl = canvas.getContext('webgl', {
+    antialias: false, alpha: false, depth: false, stencil: false,
+    powerPreference: 'high-performance'
+  });
+
+  function falha(msg){
+    const d = document.createElement('div');
+    d.className = 'erro';
+    d.textContent = msg;
+    document.body.appendChild(d);
+  }
+  if (!gl){ falha('WebGL não está disponível neste navegador.'); return; }
+
+  function compilar(tipo, fonte){
+    const s = gl.createShader(tipo);
+    gl.shaderSource(s, fonte);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)){
+      console.error(gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+  const vs = compilar(gl.VERTEX_SHADER, document.getElementById('vs').textContent);
+  const fs = compilar(gl.FRAGMENT_SHADER, document.getElementById('fs').textContent);
+  if (!vs || !fs){ falha('Não foi possível compilar a cena.'); return; }
+
+  const prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)){
+    console.error(gl.getProgramInfoLog(prog));
+    falha('Não foi possível iniciar a cena.');
+    return;
+  }
+  gl.useProgram(prog);
+
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'aPos');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+  const uRes = gl.getUniformLocation(prog, 'uRes');
+  const uTime = gl.getUniformLocation(prog, 'uTime');
+  const uMouse = gl.getUniformLocation(prog, 'uMouse');
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let escala = 0.75;
+
+  function redimensionar(){
+    const w = Math.max(1, Math.floor(window.innerWidth * dpr * escala));
+    const h = Math.max(1, Math.floor(window.innerHeight * dpr * escala));
+    if (canvas.width !== w || canvas.height !== h){
+      canvas.width = w;
+      canvas.height = h;
+    }
+    gl.viewport(0, 0, w, h);
+  }
+  window.addEventListener('resize', redimensionar);
+  redimensionar();
+
+  // leve paralaxe com o ponteiro
+  let alvoX = 0, alvoY = 0, mx = 0, my = 0;
+  window.addEventListener('pointermove', function(e){
+    alvoX = (e.clientX / window.innerWidth) * 2 - 1;
+    alvoY = -((e.clientY / window.innerHeight) * 2 - 1);
+  });
+  document.addEventListener('pointerleave', function(){ alvoX = 0; alvoY = 0; });
+
+  const inicio = performance.now();
+  let ultimo = inicio, soma = 0, quadros = 0;
+
+  function quadro(agora){
+    const dt = agora - ultimo;
+    ultimo = agora;
+
+    // ajuste automático de resolução para manter a animação fluida
+    if (dt < 200){ soma += dt; quadros++; }
+    if (quadros >= 30){
+      const media = soma / quadros;
+      if (media > 24 && escala > 0.4){ escala = Math.max(0.4, escala * 0.85); redimensionar(); }
+      else if (media < 15 && escala < 1){ escala = Math.min(1, escala * 1.1); redimensionar(); }
+      soma = 0; quadros = 0;
+    }
+
+    const k = 1 - Math.pow(0.04, Math.min(dt, 100) / 1000);
+    mx += (alvoX - mx) * k;
+    my += (alvoY * 0.5 + 0.0 - my) * k;
+
+    gl.uniform2f(uRes, canvas.width, canvas.height);
+    gl.uniform1f(uTime, (agora - inicio) / 1000);
+    gl.uniform2f(uMouse, mx, my);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+    requestAnimationFrame(quadro);
+  }
+  requestAnimationFrame(quadro);
+})();
+</script>
+</body>
+</html>

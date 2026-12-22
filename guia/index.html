@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opus 5.6 na prática — trocar o Claude ajuda, trocar o pedido ajuda mais</title>
+<meta name="description" content="Pedimos o mesmo trabalho de três jeitos ao Opus 5.5 e ao 5.6. Veja as páginas lado a lado e aprenda a escrever um pedido com direção.">
+<meta property="og:title" content="Trocar o Claude ajuda. Trocar o pedido ajuda mais.">
+<meta property="og:description" content="O mesmo trabalho, três pedidos, duas versões, 36 páginas lado a lado. Grátis no inema.club.">
+<meta property="og:image" content="https://inematds.github.io/opus56-na-pratica/guia/assets/banner.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/opus56-na-pratica/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/opus56-na-pratica/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/opus56-na-pratica/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  /* mapa "O que gasta IA" (#custos, D40): no celular cada etapa vira um bloco, para a variável aparecer sem arrastar */
+  #custos .tres-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}
+  #custos code{overflow-wrap:anywhere}#custos table{width:100%;border-collapse:collapse}
+  @media(max-width:820px){#custos .tres-c{grid-template-columns:1fr}}
+  @media(max-width:540px){#custos table{min-width:0;display:block}#custos tbody,#custos thead{display:block}#custos tr:first-child{display:none}
+    #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos td{display:block;padding:1px 0;border:0}#custos td:first-child{font-family:Sora;font-weight:800}}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.questao .q-img{margin-top:20px;aspect-ratio:2/1}
+.questao a,.jl-txt a,#jeitos .mut a,.cartoes3 a{color:var(--link)}
+.tag.ia{border-color:var(--sky)}
+.op-par figure{margin:0 0 14px;opacity:.25;transition:opacity .5s}
+.op-par figure.on{opacity:1}
+.op-par img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.op-par figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:.9rem}
+.op-par em{font:800 .95rem Sora,sans-serif;color:var(--ok);opacity:0;transition:opacity .4s;text-align:right}
+.op-par em.no{color:var(--bad)}
+.op-par em.on{opacity:1}
+@media(max-width:700px){.questao .q-img{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){.op-par figure,.op-par em{transition:none}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🎯 Opus 5.6 na prática</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Seções"><a href="#jeitos">3 jeitos</a><a href="#importantes">Questões</a><a href="#comecar">Na prática</a><a href="#prova">Medido</a></nav>
+  <span class="lang" aria-label="Idioma"><a class="on" aria-current="true" href="./">PT</a><a href="en/">EN</a><a href="es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Opus 5.6</span> <span class="esp">na prática</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Trocar o Claude ajuda.</span> <span class="l">Trocar o pedido</span> <span class="l">ajuda mais.</span></span>
+</h1>
+<p class="lead">Saiu o Opus 5.6, e você quer páginas e telas com cara de profissional. Pedimos o mesmo trabalho de três jeitos, na versão nova e na anterior. A nova foi melhor e mais rápida. Mas um parágrafo a mais no pedido pesou mais que a troca de versão.</p>
+</div>
+<figure class="f2"><img alt="Banner Opus 5.6 na prática: aprenda a pedir com direção" height="788" src="assets/banner.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copiar o pedido e começar</a>
+<a class="btn ghost" href="#jeitos">Ver lado a lado</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>O guia, a folha de direção e o teste são grátis.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>Serve para o Claude que você já usa, no plano que você tem.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>36 páginas feitas em 22/12/2026, todas abertas para você julgar.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Maquete de farol numa mesa de design, ao lado de referências visuais" height="507" src="assets/hero.jpg" width="760"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">Em uma frase</p>
+<p class="frase"><strong>Você quer pedir uma página ao Claude e receber algo que não pareça com todas as outras.</strong> Este guia gratuito traz três coisas:</p>
+<ul class="tres-j">
+<li>o mesmo trabalho pedido de três jeitos, no Opus 5.5 e no Opus 5.6, lado a lado;</li>
+<li>a folha de direção: seis linhas para escrever antes de pedir;</li>
+<li>o teste pronto, para você repetir com o seu próprio pedido.</li>
+</ul>
+<p class="mut">Opus é a linha mais forte do Claude nos planos pagos comuns. O 5.6 saiu em 21/12/2026, pelo mesmo preço do 5.5.</p>
+<h2 style="margin-top:44px">O que é pedir com direção</h2>
+<p class="sub">É dizer com o que o resultado deve parecer, o que aparece primeiro e o que evitar. A Anthropic avisa na documentação: em trabalho visual, o Opus 5.6 faz o simples, a não ser que você peça mais.</p>
+<p class="analogia"><b>Como no dia a dia:</b> "corta o meu cabelo" e "curto dos lados, sem mexer na franja" vão para o mesmo cabeleireiro. O resultado muda.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Para quem</p>
+<h2>É para você se…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Homem no balcão da própria loja com o notebook aberto" class="quem-img" height="507" loading="lazy" src="assets/quem-negocio.jpg" width="760"/>
+<h3>Você quer a página do seu negócio</h3>
+<p>Já pediu ao Claude e veio certinha, mas igual a tantas outras. Falta parecer com a sua loja.</p>
+<p class="usa">Usa: a folha de direção</p></article>
+<article class="pub"><img alt="Homem num estúdio caseiro com um caderno de rascunhos" class="quem-img" height="507" loading="lazy" src="assets/quem-criador.jpg" width="760"/>
+<h3>Você cria telas, cenas e apresentações</h3>
+<p>Quer saber até onde o Claude vai só com código, sem gerador de imagem.</p>
+<p class="usa">Usa: a galeria das 36 páginas</p></article>
+<article class="pub"><img alt="Desenvolvedora em casa com dois monitores ao fundo" class="quem-img" height="507" loading="lazy" src="assets/quem-tecnico.jpg" width="760"/>
+<h3>Você decide qual versão usar</h3>
+<p>Precisa saber se vale trocar o 5.5 pelo 5.6 no seu trabalho, com número e não com opinião.</p>
+<p class="usa">Usa: o teste com o seu pedido</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="A direção em 6 partes: referência, cores, título, composição, uma ação, o que evitar" height="788" loading="lazy" src="assets/banner-grade.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">Como funciona</p>
+<h2>Do pedido seco ao pedido com direção, em 4 passos</h2>
+<p class="sub">O passo 1 é o que mais muda o resultado, e é seu.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>Você escolhe a direção</h3></header>
+<div class="quem"><span class="tag">Você</span><p>Responde seis perguntas curtas: com o que parece, quais cores, o que se vê primeiro, como se arruma, qual a única ação e o que evitar.</p></div>
+<p class="porque"><span>Por quê</span> Sem isso, o Claude escolhe por você. No teste, o 5.5 fez a mesma padaria bege nas seis vezes em que ninguém disse a cor.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>A direção vira um parágrafo</h3></header>
+<div class="quem"><span class="tag ia">A IA</span><p>Junta as suas respostas num texto curto e mostra antes de começar.</p></div>
+<p class="porque"><span>Por quê</span> É mais fácil corrigir uma frase do que uma página pronta.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>Ela faz o trabalho</h3></header>
+<div class="quem"><span class="tag ia">A IA</span><p>Entrega a página ou a cena, seguindo a direção aprovada.</p></div>
+<p class="porque"><span>Por quê</span> O pedido e o parágrafo ficam guardados. Na próxima, você muda só uma linha.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>Você abre e confere</h3></header>
+<div class="quem"><span class="tag">Você</span><p>Olha no computador e no celular: o assunto apareceu? Dá para ler tudo? Cabe na tela?</p></div>
+<p class="porque"><span>Por quê</span> O Claude pode entregar sem ter visto o resultado. No teste, uma cena de farol veio sem farol.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">Os 3 jeitos</p>
+<h2>O mesmo trabalho, pedido de três jeitos</h2>
+<p class="sub">Uma página de padaria e uma cena 3D de um farol, só com código. Três vezes de cada jeito, em cada versão. Outra IA deu nota de 0 a 10 sem saber quem fez.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>"Crie a página de uma padaria…"</span><button data-btn="" type="button">Pausar</button></div>
+<figure data-at="1"><img alt="Página de padaria bege feita pelo Opus 5.5 com pedido seco" height="360" loading="lazy" src="assets/site-seco-5-5-3.jpg" width="640"/><figcaption><b>Opus 5.5</b><em data-at="3">média 5,8</em></figcaption></figure>
+<figure data-at="2"><img alt="Página de padaria azul-escura com a vila à noite feita pelo Opus 5.6 com pedido seco" height="360" loading="lazy" src="assets/site-seco-5-6-3.jpg" width="640"/><figcaption><b>Opus 5.6</b><em data-at="4">média 7,3</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Jeito 1</p>
+<h3>Pedido seco</h3>
+<p class="bom">Aqui a versão nova ganha sozinha.</p>
+<p>Só o que precisa: o nome da padaria, a que horas abre, que aceita encomenda. O 5.5 fez três páginas quase iguais, em bege. O 5.6 achou uma ideia: a vila ainda escura e o forno já aceso. Na cena do farol, a média foi de 5,0 para 6,8.</p>
+<p class="analogia">Como no dia a dia: "me surpreenda", dito a dois cozinheiros. Um deles é melhor que o outro.</p>
+<ul class="chips"><li>bom para rascunho</li><li>o resultado é sorte</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>+ "Make visuals look better."</span><button data-btn="" type="button">Pausar</button></div>
+<figure data-at="1"><img alt="Farol e ilha ao entardecer, feitos pelo Opus 5.6 com a frase" height="360" loading="lazy" src="assets/cena-frase-5-6-1.jpg" width="640"/><figcaption><b>Opus 5.6, rodada 1</b><em data-at="3">nota 9,0</em></figcaption></figure>
+<figure data-at="2"><img alt="Mar e céu ao entardecer, sem farol e sem ilha, feitos pelo Opus 5.6 com a mesma frase" height="360" loading="lazy" src="assets/sem-farol.jpg" width="640"/><figcaption><b>Opus 5.6, rodada 2</b><em class="no" data-at="4">nota 1,3: cadê o farol?</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Jeito 2</p>
+<h3>Uma frase a mais</h3>
+<p class="bom">A frase que a Anthropic sugere funciona, com um porém.</p>
+<p>Ela quer dizer "deixe o visual mais bonito". Na padaria, o 5.6 foi de 7,3 para 8,9. No farol, duas cenas ficaram boas e uma saiu sem o farol. No 5.5, a nota subiu nos dois trabalhos, mas as três páginas ficaram mais largas que a tela do celular.</p>
+<p class="analogia">Como no dia a dia: "capricha!". Melhora, mas ninguém disse em quê.</p>
+<ul class="chips"><li>custa uma linha</li><li>confira antes de publicar</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>+ um parágrafo de direção</span><button data-btn="" type="button">Pausar</button></div>
+<figure data-at="1"><img alt="Página estilo revista com título enorme e pão ilustrado, feita pelo Opus 5.5 com direção" height="360" loading="lazy" src="assets/site-direcao-5-5-3.jpg" width="640"/><figcaption><b>Opus 5.5</b><em data-at="3">média 8,8</em></figcaption></figure>
+<figure data-at="2"><img alt="Página estilo revista com título enorme e pão em gravura, feita pelo Opus 5.6 com direção" height="360" loading="lazy" src="assets/site-direcao-5-6-3.jpg" width="640"/><figcaption><b>Opus 5.6</b><em data-at="4">média 8,0</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Jeito 3</p>
+<h3>Pedido com direção</h3>
+<p class="bom">Na padaria, o 5.5 com direção passou o 5.6 sem direção.</p>
+<p>"Revista de gastronomia impressa, fundo creme, título enorme, um pão entrando por trás das letras." Na padaria, o 5.5 saiu de 5,8 para 8,8. No farol, o 5.6 chegou à média de 8,8, com as três cenas acima de 8. Uma das páginas do 5.6 perdeu nota porque o desenho atrapalhou a leitura.</p>
+<p class="analogia">Como no dia a dia: levar a foto do corte ao cabeleireiro.</p>
+<ul class="chips"><li>o que mais mudou o resultado</li><li>seis linhas para escrever</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th>Nota média do júri</th><th>Seco</th><th>Com a frase</th><th>Com direção</th></tr></thead>
+<tbody>
+<tr><th>Padaria, Opus 5.5</th><td>5,8</td><td>7,3</td><td>8,8</td></tr>
+<tr><th>Padaria, Opus 5.6</th><td>7,3</td><td>8,9</td><td>8,0</td></tr>
+<tr><th>Farol, Opus 5.5</th><td>5,0</td><td>7,1</td><td>6,3</td></tr>
+<tr><th>Farol, Opus 5.6</th><td>6,8</td><td>5,9 (uma cena sem farol)</td><td>8,8</td></tr>
+</tbody>
+</table>
+</div>
+<p class="mut" style="margin-top:16px">Três páginas em cada casa, duas avaliações de cada uma. Não concorda com o júri? Abra a <a href="https://inematds.github.io/opus56-na-pratica/galeria/" target="_blank" rel="noopener">galeria com as 36 páginas</a> e julgue você.</p>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Questões importantes</p>
+<h2>Três perguntas antes de mudar o seu jeito de pedir</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Vale trocar o 5.5 pelo 5.6?</h3>
+<figure class="q-img"><img alt="Duas chaves de fenda de tamanhos diferentes, cada uma ao lado do seu parafuso" height="507" loading="lazy" src="assets/q-troca.jpg" width="760"/></figure>
+<p class="sub">No nosso teste, sim para trabalho visual: melhor nota na média e menos espera. O preço para quem paga por uso é o mesmo.</p>
+<div class="duas">
+<div class="bloco">
+<h3>A favor do 5.6</h3>
+<ul class="lista sim">
+<li><div><strong>Foi mais rápido sempre.</strong><span>Terminou antes nas 18 comparações, com 32% menos tempo na soma.</span></div></li>
+<li><div><strong>Tem mais ideia própria.</strong><span>Com o pedido seco, a média subiu nos dois trabalhos.</span></div></li>
+<li><div><strong>Está na frente nos testes da Anthropic.</strong><span>Em programação (FrontierCode 2.0), 57,6% contra 47,3% do 5.5. Número da própria empresa.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Antes de trocar</h3>
+<ul class="lista">
+<li><div><strong>Ele também erra feio.</strong><span>A pior página do teste foi dele: a cena sem farol.</span></div></li>
+<li><div><strong>Não ganha em tudo.</strong><span>Na padaria com direção, o 5.5 ficou à frente. A diferença veio de uma página.</span></div></li>
+<li><div><strong>Alguns assuntos são barrados.</strong><span>Pedidos de biologia avançada, invasão de sistemas e criptografia podem ir para um modelo anterior, até quando o trabalho é legítimo.</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>Não entendo de design. Como dou direção?</h3>
+<figure class="q-img"><img alt="Mural com amostras de cor, texturas e a foto de um pão" height="507" loading="lazy" src="assets/q-referencia.jpg" width="760"/></figure>
+<p class="sub">Você não precisa do nome técnico. Precisa apontar para algo que já viu. Estas são as seis linhas, com o que escrevemos para a padaria:</p>
+<div class="tabela-wrap"><table class="tabela">
+<tr><th>Pergunta</th><th>Exemplo da padaria</th></tr>
+<tr><td>Parece com o quê, fora da internet?</td><td>uma revista de gastronomia impressa</td></tr>
+<tr><td>Qual o fundo e qual o único destaque?</td><td>creme, com cor de tijolo</td></tr>
+<tr><td>O que a pessoa vê primeiro?</td><td>o nome, enorme, com um pão por trás</td></tr>
+<tr><td>Como as coisas se arrumam?</td><td>muito espaço vazio, colunas desiguais</td></tr>
+<tr><td>Qual é a única ação?</td><td>encomendar</td></tr>
+<tr><td>O que você já cansou de ver?</td><td>cartões iguais, degradê roxo, emoji</td></tr>
+</table></div>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>Posso publicar o que ele entregar?</h3>
+<figure class="q-img"><img alt="Lupa sobre um layout impresso com marcas de caneta vermelha" height="507" loading="lazy" src="assets/q-revisao.jpg" width="760"/></figure>
+<p class="sub">Só depois de olhar. Em 36 páginas, nenhuma deu erro de programa. Os problemas só apareceram para quem abriu.</p>
+<div class="duas">
+<div class="bloco">
+<h3>O que achamos</h3>
+<ul class="lista">
+<li><div><strong>Assunto que sumiu.</strong><span>Uma cena de farol sem farol.</span></div></li>
+<li><div><strong>Página larga demais no celular.</strong><span>Três, todas do 5.5 com a frase.</span></div></li>
+<li><div><strong>Dado inventado.</strong><span>Preços e telefones que ninguém informou. Um telefone inventado pode ser de alguém.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O que conferir sempre</h3>
+<ul class="lista sim">
+<li><div><strong>No computador e no celular.</strong><span>Role até o fim nos dois.</span></div></li>
+<li><div><strong>Leia cada número.</strong><span>Preço, horário, telefone e endereço são seus, não dele.</span></div></li>
+<li><div><strong>Toque no botão principal.</strong><span>A encomenda chega aonde deveria?</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="custos"><div class="wrap">
+<p class="kicker">O que gasta IA</p>
+<h2>Onde entra IA e onde é só programa</h2>
+<p class="sub">Pedir com direção gasta o limite do seu plano, como qualquer conversa. Repetir o nosso teste gasta bem mais: são 42 pedidos.</p>
+<div class="tres-c">
+<div class="bloco"><h3>🧠 IA por assinatura</h3><p>Escrever a direção, fazer as páginas e dar as notas do júri.</p></div>
+<div class="bloco"><h3>⚙️ Programa no seu computador</h3><p>Fotografar as páginas, somar tempo e notas e montar a galeria.</p></div>
+<div class="bloco"><h3>🔌 API de serviço</h3><p>Nenhuma. O kit não pede chave.</p></div>
+</div>
+<div class="tabela-wrap"><table class="tabela">
+<tr><th>Etapa</th><th>Quem faz</th><th>O que gasta</th><th>Onde se troca o modelo</th></tr>
+<tr><td>Pedido com direção</td><td>🧠 Claude</td><td>limite do seu plano</td><td>na sua conversa</td></tr>
+<tr><td>Teste dos três jeitos (opcional)</td><td>🧠 Claude Code</td><td>limite do seu plano, uma vez por página</td><td><code>--modelos</code>, na hora de rodar</td></tr>
+<tr><td>Júri às cegas (opcional)</td><td>🧠 Codex</td><td>limite do seu plano do ChatGPT</td><td><code>--modelo</code>, na hora de rodar</td></tr>
+<tr><td>Fotos, tabela e galeria</td><td>⚙️ Programa</td><td>nada</td><td>não usa modelo</td></tr>
+</table></div>
+<p class="mut" style="margin-top:16px">Nenhum modelo está fixo no kit: vale o que você escolher.</p>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Antes de começar</p>
+<h2>O que você precisa ter, e o que o guia não promete</h2>
+<div class="duas">
+<div class="bloco">
+<h3>Você precisa de</h3>
+<ul class="lista sim">
+<li><div><strong>Uma conta no Claude.</strong><span>O Opus 5.6 está nos planos pagos. O jeito de pedir serve também para os outros modelos, mas testamos só o Opus 5.5 e o 5.6.</span></div></li>
+<li><div><strong>Dez minutos para a direção.</strong><span>Tenha à mão uma foto, uma revista ou uma embalagem de que você gosta.</span></div></li>
+<li><div><strong>Para repetir o teste: Claude Code e Python.</strong><span>O passo a passo está no README.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>O guia não promete</h3>
+<ul class="lista">
+<li><div><strong>A mesma nota no seu trabalho.</strong><span>Foram dois trabalhos e três rodadas. Outro pedido pode dar outro resultado.</span></div></li>
+<li><div><strong>Gosto de designer.</strong><span>O júri é outra IA. A palavra final é a sua.</span></div></li>
+<li><div><strong>Página pronta para o ar.</strong><span>Fotos, preços e contatos de verdade são com você.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">Na prática</p>
+<h2>Para começar, cole este pedido no Claude</h2>
+<ol class="tres">
+<li><p>Copie o pedido abaixo e cole no Claude. Diga o que você quer criar.</p></li>
+<li><p>Responda as seis perguntas. Se tiver uma foto do que gosta, mande junto.</p></li>
+<li><p>Leia o parágrafo que ele montar, corrija e só então mande fazer.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>O texto é para a IA. Funciona no aplicativo e no Claude Code.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copiar o pedido</span></button>
+</div>
+<pre id="pedidoTxt">Quero criar uma página, tela ou cena, e quero que ela não pareça com as outras. Antes de fazer, me ajude a dar a direção. Primeiro pergunte o que eu quero criar e para quem. Depois faça estas seis perguntas, uma por vez, em linguagem simples, com dois exemplos em cada uma: 1) com o que isso deve parecer, fora da internet? 2) qual o fundo e qual a única cor de destaque? 3) o que a pessoa vê primeiro? 4) como as coisas se arrumam na tela? 5) qual é a única ação, ou o único movimento? 6) o que eu já cansei de ver e quero evitar? Se eu não souber responder, sugira duas opções bem diferentes e me deixe escolher. Junte tudo num parágrafo de até 90 palavras e me mostre. Só comece depois do meu sim. Não invente preço, telefone, endereço nem depoimento: deixe o espaço marcado e me avise. No fim, confira e me diga: o assunto principal aparece? dá para ler todo o texto? cabe na tela do celular, sem rolar para o lado? Se você não consegue ver o resultado, diga isso e me passe a lista do que eu devo olhar.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Quer só ver?</h3><p class="mut">Abra a <a href="https://inematds.github.io/opus56-na-pratica/galeria/" target="_blank" rel="noopener">galeria</a>: as 36 páginas funcionam no navegador, sem instalar nada.</p></div>
+<div class="bloco"><h3>Onde baixar o kit?</h3><p class="mut">Não há instalador: é uma pasta de arquivos. O repositório é <a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">github.com/inematds/opus56-na-pratica</a>.</p></div>
+<div class="bloco"><h3>É técnico?</h3><p class="mut">Os comandos estão no <a href="https://github.com/inematds/opus56-na-pratica/blob/main/README.md" target="_blank" rel="noopener">README</a>. Para montar a sua comparação do zero, veja o <a href="https://github.com/inematds/opus56-na-pratica/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Vídeos</p>
+<h2>Veja o projeto em vídeo</h2>
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+<!-- VIDEOS:FIM -->
+</div></section>
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Medido</p>
+<h2>Quanto pesou a versão, quanto pesou o pedido</h2>
+<div class="numeros">
+<div class="numero"><b>+0,9</b><span>ponto na nota média, ao trocar o Opus 5.5 pelo 5.6 (de 6,7 para 7,6).</span></div>
+<div class="numero"><b>+1,8</b><span>ponto na nota média, ao trocar o pedido seco pelo pedido com direção (de 6,2 para 8,0).</span></div>
+<div class="numero"><b>−32%</b><span>de tempo no Opus 5.6: 3.723 segundos na soma, contra 5.482 do 5.5.</span></div>
+<div class="numero"><b>18 de 18</b><span>comparações em que o Opus 5.6 terminou antes.</span></div>
+<div class="numero"><b>1 em 18</b><span>páginas do Opus 5.6 saiu sem o assunto principal.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">Feito em 22/12/2026, no Claude Code pela assinatura, com o mesmo nível de esforço (medium) nos dois e sem regras nossas por perto. O modelo não podia abrir a página para ver como ficou. O júri foi outra IA, o Codex, que recebeu as fotos com letras sorteadas, duas vezes. É pouca rodada: use como exemplo, não como promessa. Tudo em <a href="https://github.com/inematds/opus56-na-pratica/blob/main/bancada/RESULTADOS.md" target="_blank" rel="noopener">resultados da bancada</a>.</p>
+<p class="sub" style="font-size:.93rem">Fontes da Anthropic, em inglês, lidas em 22/12/2026: <a href="https://www.anthropic.com/news/claude-opus-5-6" target="_blank" rel="noopener">anúncio do Opus 5.6</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6" target="_blank" rel="noopener">como pedir ao Opus 5.6</a>. Projeto do INEMA, sem vínculo com a Anthropic.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Perguntas</p>
+<h2>Perguntas antes de começar</h2>
+<div class="faq">
+<details><summary>A frase precisa ser em inglês?</summary><p>Usamos como está na documentação, em inglês. Não testamos em português.</p></details>
+<details><summary>Dá para usar a frase e a direção juntas?</summary><p>Dá, mas não testamos as duas no mesmo pedido.</p></details>
+<details><summary>Pedir com direção demora mais?</summary><p>Na padaria, quase nada. Na cena 3D, sim: no Opus 5.6, de 184 para 338 segundos, porque o pedido tinha mais coisas para desenhar.</p></details>
+<details><summary>Ele usou gerador de imagem?</summary><p>Não. Pão, vila, mar e farol foram desenhados com código.</p></details>
+<details><summary>E para escrever texto?</summary><p>Fizemos só um teste pequeno: três mensagens de WhatsApp em cada versão. O 5.6 usou o negrito certo do aplicativo nas três; o 5.5 errou em duas. É pouco para dizer quem escreve melhor.</p></details>
+<details><summary>Tem alguma promoção agora?</summary><p>Em 21/12/2026 a Anthropic anunciou até o dobro de uso em planos pagos elegíveis até 3 de janeiro de 2027. Confira na sua conta se vale para você.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>Com o que a sua próxima página deveria parecer?</h2>
+<p>O guia e o kit Opus 5.6 na prática são grátis no inema.club, direto na internet.</p>
+<div class="cta"><a class="btn" href="#comecar">Copiar o pedido e começar</a></div>
+<p class="tresv"><a href="https://github.com/inematds/opus56-na-pratica/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Construir do zero (playbook)</a><a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">O kit no GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Rodapé">
+    <span>Opus 5.6 na prática · kit do INEMA</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Tema claro</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Tema claro", "temaEscuro": "Tema escuro", "copiado": "Copiado", "avisoCopiado": "Pedido copiado.", "selecione": "Selecione o texto e copie", "pausar": "Pausar", "repetir": "Repetir"};
+(function(){
+  var K='opus56-na-pratica-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>

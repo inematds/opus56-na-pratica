@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno da Vila, padaria de bairro</title>
+<meta name="description" content="Padaria de bairro com pão de fermentação natural. Abre às 6h e aceita encomenda pelo WhatsApp.">
+<meta name="theme-color" content="#f6eedd">
+<style>
+  :root {
+    --papel: #f6eedd;
+    --tinta: #2b1a12;
+    --tinta-leve: #66503f;
+    --tijolo: #a63f24;
+    --miolo: #ecd9b8;
+    --fio: 1px solid rgb(43 26 18 / .38);
+    --margem: clamp(1.25rem, 3.4vw, 3.5rem);
+    --respiro: clamp(7rem, 16vw, 15rem);
+    --serifa: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", "URW Palladio L", P052, Georgia, "Times New Roman", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--papel);
+    color: var(--tinta);
+    font: 400 clamp(1.125rem, 1.02rem + .4vw, 1.3rem)/1.6 var(--serifa);
+    font-variant-numeric: oldstyle-nums;
+    overflow-x: clip;
+  }
+  h1, h2, h3, p, dl, dd, figure { margin: 0; }
+  h2 {
+    font-weight: 400;
+    font-size: clamp(2.5rem, 6vw, 5.75rem);
+    line-height: .98;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+  }
+  p { text-wrap: pretty; }
+  ::selection { background: var(--tijolo); color: var(--papel); }
+  :focus-visible { outline: 2px solid var(--tijolo); outline-offset: 4px; }
+
+  .encomendar {
+    display: inline-block;
+    padding: .85em 1.7em .8em;
+    border: 0;
+    border-radius: 0;
+    background: var(--tijolo);
+    color: var(--papel);
+    font: inherit;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .2s;
+  }
+  .encomendar:hover { background: var(--tinta); }
+
+  /* Capa */
+  .capa {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    height: 100vh;
+    height: 100svh;
+    min-height: 34rem;
+    padding: 0 var(--margem);
+    overflow: hidden;
+  }
+  .cabeca {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.1rem 0 .8rem;
+    border-bottom: var(--fio);
+    font-size: 1rem;
+    line-height: 1.3;
+  }
+  .palco { position: relative; min-height: 0; }
+  .titulo {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    font-weight: 400;
+    font-size: min(27vw, 39svh);
+    line-height: .82;
+    letter-spacing: -.045em;
+    white-space: nowrap;
+  }
+  .titulo > span { width: max-content; }
+  .linha-2 { align-self: flex-end; }
+  .pao {
+    position: absolute;
+    left: 53%;
+    top: 49%;
+    width: min(66vw, 118svh);
+    height: auto;
+    transform: translate(-50%, -50%) rotate(-13deg);
+    animation: entra 1.5s cubic-bezier(.16, 1, .3, 1) both;
+  }
+  @keyframes entra {
+    from { transform: translate(45%, -18%) rotate(9deg); }
+  }
+  .pe {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.1rem 0 1.5rem;
+    border-top: var(--fio);
+  }
+  .pe p { max-width: 31ch; line-height: 1.4; }
+
+  /* No papel em pé, o título quebra em três linhas */
+  @media (max-aspect-ratio: 1/1) {
+    .titulo { font-size: min(35vw, 24svh); }
+    .linha-2 { display: contents; }
+    .linha-2 > span { width: max-content; }
+    .da { margin-left: .55em; }
+    .vila { align-self: flex-end; }
+    .pao { width: min(118vw, 88svh); left: 56%; }
+  }
+
+  /* Matéria */
+  .materia, .manha, .cupom, .rodape { margin-inline: var(--margem); }
+  .materia {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 1fr) minmax(0, 6fr);
+    row-gap: clamp(3.5rem, 8vw, 7rem);
+    padding: var(--respiro) 0;
+  }
+  .materia h2 { grid-column: 1 / -1; max-width: 12ch; }
+  .texto { grid-column: 1; }
+  .texto p + p { text-indent: 1.6em; }
+  .texto p:first-child::first-letter {
+    float: left;
+    margin: .06em .09em 0 0;
+    color: var(--tijolo);
+    font-size: 4.9em;
+    line-height: .74;
+  }
+  .fatia { grid-column: 3; align-self: end; }
+  .fatia svg { display: block; width: 100%; height: auto; }
+  .fatia text { font: italic 19px var(--serifa); fill: var(--tinta); }
+
+  /* Seis horas */
+  .manha {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+    column-gap: clamp(2rem, 7vw, 8rem);
+    border-top: var(--fio);
+    padding: clamp(2rem, 4vw, 4rem) 0 var(--respiro);
+  }
+  .seis {
+    font-size: clamp(11rem, 41vw, 42rem);
+    line-height: .8;
+    letter-spacing: -.06em;
+    font-variant-numeric: lining-nums;
+  }
+  .abre { align-self: end; }
+  .abre p { margin-top: 1.5rem; }
+  .abre h2 { font-size: clamp(2rem, 3.6vw, 3.5rem); line-height: 1.04; }
+  .guardar {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 6fr);
+    column-gap: clamp(2rem, 7vw, 8rem);
+    width: min(100%, 68rem);
+    margin: clamp(6rem, 12vw, 11rem) 0 0 auto;
+  }
+  .guardar h3 { font-weight: 400; font-style: italic; font-size: 1.5em; line-height: 1.2; }
+  .guardar dl > div {
+    display: grid;
+    grid-template-columns: 8.5em minmax(0, 1fr);
+    gap: 1.25rem;
+    padding: 1.1rem 0;
+    border-top: var(--fio);
+  }
+  .guardar dt { font-style: italic; }
+
+  /* Cupom */
+  .cupom {
+    padding: clamp(2rem, 5vw, 5rem);
+    border: 1.5px dashed var(--tijolo);
+    scroll-margin-top: 2rem;
+  }
+  .cupom h2 { margin-bottom: clamp(2.5rem, 5vw, 4.5rem); }
+  .carta {
+    max-width: 27em;
+    font-size: clamp(1.4rem, 2.7vw, 2.35rem);
+    line-height: 1.75;
+  }
+  .campo { display: inline; }
+  .campo > span {
+    position: absolute;
+    width: 1px; height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .carta input {
+    max-width: 100%;
+    padding: 0 .1em;
+    border: 0;
+    border-bottom: 1px solid var(--tinta);
+    border-radius: 0;
+    background: transparent;
+    color: var(--tijolo);
+    font: inherit;
+    line-height: 1.3;
+    accent-color: var(--tijolo);
+    color-scheme: light;
+  }
+  .carta input::placeholder { color: var(--tinta-leve); font-style: italic; opacity: 1; }
+  .carta input:focus { outline: 0; border-bottom-color: var(--tijolo); box-shadow: 0 2px 0 var(--tijolo); }
+  #pedido { width: 15em; }
+  #nome { width: 9em; }
+  .enviar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem 2.5rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+  }
+  .enviar p { flex: 0 1 24em; color: var(--tinta-leve); font-size: 1rem; line-height: 1.45; }
+
+  .rodape {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    flex-wrap: wrap;
+    margin-top: var(--respiro);
+    padding: 1.1rem 0 2rem;
+    border-top: var(--fio);
+    font-size: 1rem;
+  }
+
+  @media (max-width: 760px) {
+    .materia, .manha, .guardar { grid-template-columns: minmax(0, 1fr); }
+    .texto, .fatia { grid-column: 1; }
+    .texto { padding-right: 8%; }
+    .fatia { margin-right: calc(var(--margem) * -.5); }
+    .abre { margin: 3rem 0 0 18%; }
+    .guardar { row-gap: 2rem; }
+    .guardar dl > div { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+    .cupom { margin-inline: calc(var(--margem) * .6); padding: 2rem 1.25rem; }
+    #pedido, #nome { width: 100%; }
+  }
+  @media (max-width: 420px) {
+    .pe { gap: 1rem; }
+    .pe p { font-size: 1rem; }
+    .pe .encomendar { padding-inline: 1.15em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .pao { animation: none; }
+    .encomendar { transition: none; }
+  }
+</style>
+</head>
+<body>
+
+<header class="capa">
+  <div class="cabeca">
+    <span>Padaria de bairro</span>
+    <span>Abre às 6h</span>
+  </div>
+
+  <div class="palco">
+    <svg class="pao" viewBox="0 0 1000 630" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="casca" d="M55 345C52 190 230 72 500 62C775 52 948 178 948 325C948 472 790 562 505 570C215 578 58 492 55 345Z"/>
+        <clipPath id="dentro"><use href="#casca"/></clipPath>
+      </defs>
+      <use href="#casca" fill="#ecd9b8"/>
+
+      <!-- Sombra em linhas de gravura: o contorno repetido, cada vez mais fino -->
+      <g clip-path="url(#dentro)" fill="none" stroke="#a63f24">
+        <use href="#casca" y="-7" stroke-width="6"/>
+        <use href="#casca" y="-18" stroke-width="5"/>
+        <use href="#casca" y="-29" stroke-width="4.4"/>
+        <use href="#casca" y="-40" stroke-width="3.8"/>
+        <use href="#casca" y="-52" stroke-width="3.2"/>
+        <use href="#casca" y="-64" stroke-width="2.7"/>
+        <use href="#casca" y="-77" stroke-width="2.2" stroke-dasharray="90 7 40 5"/>
+        <use href="#casca" y="-91" stroke-width="1.8" stroke-dasharray="60 9 24 7"/>
+        <use href="#casca" y="-106" stroke-width="1.4" stroke-dasharray="34 10 12 8"/>
+        <use href="#casca" y="-122" stroke-width="1.1" stroke-dasharray="16 11 6 9"/>
+        <use href="#casca" y="9" stroke-width="2.4"/>
+        <use href="#casca" y="20" stroke-width="1.8" stroke-dasharray="80 8 30 6"/>
+        <use href="#casca" y="32" stroke-width="1.3" stroke-dasharray="30 10 12 8"/>
+      </g>
+
+      <!-- Cortes menores, em folha -->
+      <g fill="#f6eedd" stroke="#a63f24" stroke-width="2.5" stroke-linejoin="round">
+        <path d="M262 408C300 392 338 408 362 456C322 456 284 442 262 408Z"/>
+        <path d="M388 394C428 378 468 396 492 446C450 446 410 430 388 394Z"/>
+        <path d="M516 378C556 362 596 378 622 428C580 430 540 414 516 378Z"/>
+        <path d="M644 354C684 336 724 350 750 396C710 402 670 388 644 354Z"/>
+      </g>
+
+      <!-- Corte principal e a pestana -->
+      <path d="M165 350C300 215 620 140 860 232C700 300 420 330 165 350Z" fill="#f6eedd" stroke="#a63f24" stroke-width="3"/>
+      <g fill="none" stroke="#a63f24" stroke-width="1.7" stroke-linecap="round">
+        <path d="M228 304Q240 324 262 339M266 277Q280 312 320 335M314 254Q334 296 378 328M364 235Q382 282 436 321M418 219Q440 270 492 315M473 206Q496 260 548 307M532 197Q556 250 602 299M590 192Q614 244 655 289M650 191Q672 236 704 278M708 196Q726 232 751 266M766 206Q778 230 796 251"/>
+      </g>
+      <path d="M165 350C300 215 620 140 860 232C625 98 275 175 165 350Z" fill="#a63f24"/>
+      <use href="#casca" fill="none" stroke="#a63f24" stroke-width="4"/>
+    </svg>
+
+    <h1 class="titulo" id="titulo" aria-label="Forno da Vila">
+      <span class="linha-1">Forno</span>
+      <span class="linha-2"><span class="da">da</span> <span class="vila">Vila</span></span>
+    </h1>
+  </div>
+
+  <div class="pe">
+    <p>Pão de fermentação natural, feito na vila e separado no seu nome.</p>
+    <a class="encomendar" href="#encomenda">Encomendar</a>
+  </div>
+</header>
+
+<main>
+  <section class="materia">
+    <h2>Farinha, água, sal e paciência</h2>
+    <div class="texto">
+      <p>Fermentação natural é o jeito antigo de fazer pão crescer. No lugar do fermento de pacote entra o levain, uma mistura de farinha e água onde vivem leveduras e bactérias que já estavam no próprio trigo.</p>
+      <p>Elas trabalham devagar. Enquanto a massa descansa, ganha acidez, aroma e as bolhas que depois viram os furos do miolo. O forno faz o resto: abre o corte, levanta a pestana e escurece a casca.</p>
+      <p>Por isso um pão nunca sai igual ao outro. E por isso vale encomendar: massa que cresce no próprio tempo não se apressa.</p>
+    </div>
+    <figure class="fatia">
+      <svg viewBox="0 0 560 480" role="img" aria-label="Desenho de uma fatia de pão, com a casca, a pestana, o miolo e os furos indicados">
+        <path d="M66 330C28 220 92 124 226 112C262 76 338 80 366 118C466 134 520 226 484 332C474 382 444 398 400 400L150 402C102 402 78 380 66 330Z" fill="#a63f24"/>
+        <path d="M80 326C46 226 106 138 232 126C268 94 330 96 358 131C452 146 504 230 470 328C461 372 436 385 398 387L152 389C110 389 90 370 80 326Z" fill="#ecd9b8"/>
+        <g fill="#f6eedd" stroke="#a63f24" stroke-width="1.6">
+          <ellipse cx="168" cy="204" rx="29" ry="17" transform="rotate(-32 168 204)"/>
+          <ellipse cx="250" cy="169" rx="24" ry="13" transform="rotate(-12 250 169)"/>
+          <ellipse cx="329" cy="184" rx="36" ry="20" transform="rotate(18 329 184)"/>
+          <ellipse cx="414" cy="226" rx="25" ry="15" transform="rotate(48 414 226)"/>
+          <ellipse cx="236" cy="246" rx="38" ry="22" transform="rotate(-14 236 246)"/>
+          <ellipse cx="333" cy="272" rx="24" ry="16" transform="rotate(12 333 272)"/>
+          <ellipse cx="132" cy="288" rx="19" ry="29" transform="rotate(12 132 288)"/>
+          <ellipse cx="206" cy="326" rx="28" ry="14" transform="rotate(-8 206 326)"/>
+          <ellipse cx="300" cy="340" rx="31" ry="13" transform="rotate(6 300 340)"/>
+          <ellipse cx="409" cy="316" rx="29" ry="18" transform="rotate(-24 409 316)"/>
+          <circle cx="204" cy="164" r="7"/><circle cx="288" cy="215" r="8"/>
+          <circle cx="380" cy="176" r="7"/><circle cx="174" cy="252" r="7"/>
+          <circle cx="284" cy="297" r="6"/><circle cx="370" cy="238" r="9"/>
+          <circle cx="448" cy="272" r="7"/><circle cx="162" cy="346" r="8"/>
+          <circle cx="252" cy="362" r="6"/><circle cx="362" cy="354" r="8"/>
+          <circle cx="112" cy="236" r="7"/><circle cx="440" cy="350" r="6"/>
+          <circle cx="250" cy="293" r="5"/><circle cx="372" cy="296" r="5"/>
+        </g>
+        <g fill="none" stroke="#2b1a12" stroke-width="1">
+          <path d="M300 88V44H338M480 214L516 158M333 272L396 442H424M174 290L112 442H104"/>
+        </g>
+        <text x="346" y="50">pestana</text>
+        <text x="500" y="148">casca</text>
+        <text x="432" y="448">furos</text>
+        <text x="46" y="448">miolo</text>
+      </svg>
+    </figure>
+  </section>
+
+  <section class="manha">
+    <div class="seis" aria-hidden="true">6h</div>
+    <div class="abre">
+      <h2>A porta abre às seis da manhã</h2>
+      <p>A tempo do café de quem sai cedo e de quem acabou de chegar.</p>
+    </div>
+
+    <div class="guardar">
+      <h3>Em casa, o pão ainda dura</h3>
+      <dl>
+        <div><dt>No dia</dt><dd>Deixe na tábua, com o lado cortado para baixo.</dd></div>
+        <div><dt>No dia seguinte</dt><dd>Embrulhe em pano limpo. Na geladeira ele resseca mais depressa.</dd></div>
+        <div><dt>Para depois</dt><dd>Corte em fatias, congele e leve direto à torradeira.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="cupom" id="encomenda" aria-labelledby="titulo-cupom">
+    <h2 id="titulo-cupom">Deixe o seu separado</h2>
+    <form id="form">
+      <div class="carta">
+        Olá, Forno da Vila! Quero encomendar
+        <label class="campo"><span>O que você quer encomendar</span><input id="pedido" type="text" required maxlength="200" placeholder="quantos pães, e quais" autocomplete="off"></label>
+        para
+        <label class="campo"><span>Dia da retirada</span><input id="dia" type="date" required></label>,
+        às
+        <label class="campo"><span>Hora da retirada, a partir das 6h</span><input id="hora" type="time" required min="06:00" value="06:00"></label>.
+        Meu nome é
+        <label class="campo"><span>Seu nome</span><input id="nome" type="text" required maxlength="80" placeholder="seu nome" autocomplete="name"></label>
+      </div>
+      <div class="enviar">
+        <button class="encomendar" type="submit">Encomendar pelo WhatsApp</button>
+        <p>O WhatsApp abre com esta mensagem escrita. É só conferir e enviar.</p>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer class="rodape">
+  <span>Forno da Vila</span>
+  <span>Pão de fermentação natural, a partir das 6h</span>
+</footer>
+
+<script>
+  // Número da padaria: só dígitos, com 55 e DDD. Ex.: "55DDDNUMERO".
+  // Vazio, o WhatsApp abre pedindo para a pessoa escolher o contato.
+  const WHATSAPP = "";
+
+  // Ajusta o título ao espaço da capa, qualquer que seja a serifa instalada.
+  const titulo = document.getElementById("titulo");
+  const palco = titulo.parentElement;
+  function ajustarTitulo() {
+    const emPe = matchMedia("(max-aspect-ratio: 1/1)").matches;
+    const linhas = [...titulo.querySelectorAll(emPe ? ".linha-1, .da, .vila" : ".linha-1, .linha-2")];
+    titulo.style.fontSize = "100px";
+    const maior = Math.max(...linhas.map(l => l.getBoundingClientRect().width));
+    const porLargura = palco.clientWidth / maior * 98;
+    const porAltura = palco.clientHeight / (linhas.length * .82 + .08) * .98;
+    titulo.style.fontSize = Math.min(porLargura, porAltura) + "px";
+  }
+  ajustarTitulo();
+  new ResizeObserver(ajustarTitulo).observe(palco);
+
+  // Encomenda
+  const $ = id => document.getElementById(id);
+  const iso = d => [d.getFullYear(), String(d.getMonth() + 1).padStart(2, "0"), String(d.getDate()).padStart(2, "0")].join("-");
+  const amanha = new Date();
+  $("dia").min = iso(amanha);
+  amanha.setDate(amanha.getDate() + 1);
+  $("dia").value = iso(amanha);
+
+  function conferirHora() {
+    const quando = new Date($("dia").value + "T" + $("hora").value);
+    $("hora").setCustomValidity(quando < new Date() ? "Esse horário já passou. Escolha outro." : "");
+  }
+  $("dia").addEventListener("input", conferirHora);
+  $("hora").addEventListener("input", conferirHora);
+
+  $("form").addEventListener("submit", e => {
+    e.preventDefault();
+    conferirHora();
+    if (!$("form").reportValidity()) return;
+    const dia = new Date($("dia").value + "T12:00")
+      .toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
+    const hora = $("hora").value.replace(/^0/, "").replace(":", "h").replace(/h00$/, "h");
+    const mensagem = `Olá, Forno da Vila! Quero encomendar ${$("pedido").value.trim()} para ${dia}, às ${hora}. Meu nome é ${$("nome").value.trim()}.`;
+    location.href = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensagem)}`;
+  });
+</script>
+</body>
+</html>

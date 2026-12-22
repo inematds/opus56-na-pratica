@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno da Vila · Padaria de bairro · Pão de fermentação natural</title>
+<meta name="description" content="Forno da Vila: padaria de bairro com pão de fermentação natural. Abrimos às 6h. Encomendas pelo WhatsApp.">
+<meta name="theme-color" content="#3b2416">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cellipse cx='32' cy='36' rx='28' ry='18' fill='%23c4772f'/%3E%3Cpath d='M16 30q6-8 10 0M28 28q6-8 10 0M40 30q6-8 10 0' stroke='%23f6e3c4' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --cream:#fbf5ea;
+    --paper:#f4ead8;
+    --flour:#fffdf8;
+    --crust:#b8692a;
+    --crust-dark:#8a4a1c;
+    --cocoa:#3b2416;
+    --ink:#2a1a10;
+    --muted:#7a6352;
+    --line:#e6d6bd;
+    --green:#1f9d55;
+    --wa:#25d366;
+    --radius:22px;
+    --shadow:0 1px 2px rgba(59,36,22,.06),0 8px 24px -8px rgba(59,36,22,.18);
+    --shadow-lg:0 2px 4px rgba(59,36,22,.06),0 24px 60px -20px rgba(59,36,22,.35);
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,"Times New Roman",serif;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:84px}
+  body{
+    font-family:var(--sans);color:var(--ink);background:var(--cream);
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+    background-image:
+      radial-gradient(circle at 1px 1px,rgba(138,74,28,.07) 1px,transparent 0);
+    background-size:22px 22px;
+  }
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  .wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+  h1,h2,h3{font-family:var(--serif);line-height:1.1;letter-spacing:-.01em;color:var(--cocoa)}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:.5rem;
+    font-size:.78rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--crust);
+  }
+  .eyebrow::before{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+
+  /* ---------- Botões ---------- */
+  .btn{
+    --bg:var(--cocoa);--fg:var(--flour);
+    display:inline-flex;align-items:center;justify-content:center;gap:.6rem;
+    padding:.95rem 1.4rem;border-radius:999px;border:0;cursor:pointer;
+    background:var(--bg);color:var(--fg);font:600 1rem/1 var(--sans);text-decoration:none;
+    box-shadow:0 6px 18px -8px rgba(0,0,0,.45);
+    transition:transform .2s ease,box-shadow .2s ease,background .2s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px -10px rgba(0,0,0,.5)}
+  .btn:active{transform:translateY(0)}
+  .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{
+    outline:3px solid var(--crust);outline-offset:3px
+  }
+  .btn-wa{--bg:var(--wa);--fg:#06301a}
+  .btn-wa:hover{--bg:#2fe070}
+  .btn-ghost{--bg:transparent;--fg:var(--cocoa);box-shadow:inset 0 0 0 2px var(--cocoa)}
+  .btn-ghost:hover{--bg:var(--cocoa);--fg:var(--flour)}
+  .btn svg{width:20px;height:20px;flex:none}
+
+  /* ---------- Topo ---------- */
+  header{
+    position:sticky;top:0;z-index:50;
+    background:rgba(251,245,234,.82);backdrop-filter:saturate(1.4) blur(12px);
+    -webkit-backdrop-filter:saturate(1.4) blur(12px);
+    border-bottom:1px solid transparent;transition:border-color .3s,box-shadow .3s;
+  }
+  header.scrolled{border-color:var(--line);box-shadow:0 6px 20px -14px rgba(59,36,22,.4)}
+  .nav{display:flex;align-items:center;justify-content:space-between;height:72px;gap:1rem}
+  .brand{display:flex;align-items:center;gap:.7rem;text-decoration:none}
+  .brand svg{width:42px;height:42px}
+  .brand b{font-family:var(--serif);font-size:1.35rem;color:var(--cocoa);letter-spacing:-.01em}
+  .brand small{display:block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:-2px}
+  .links{display:flex;gap:1.8rem;list-style:none}
+  .links a{text-decoration:none;font-weight:500;color:var(--muted);position:relative;padding:.3rem 0;transition:color .2s}
+  .links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;background:var(--crust);transform:scaleX(0);transition:transform .25s;border-radius:2px}
+  .links a:hover{color:var(--cocoa)}
+  .links a:hover::after{transform:scaleX(1)}
+  .nav .btn{padding:.7rem 1.1rem;font-size:.92rem}
+
+  /* ---------- Hero ---------- */
+  .hero{position:relative;overflow:hidden;padding:72px 0 96px}
+  .hero::before{
+    content:"";position:absolute;inset:auto -10% -40% 40%;height:120%;
+    background:radial-gradient(closest-side,rgba(232,150,70,.35),transparent 70%);
+    pointer-events:none;
+  }
+  .hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center;position:relative}
+  .status{
+    display:inline-flex;align-items:center;gap:.6rem;
+    background:var(--flour);border:1px solid var(--line);border-radius:999px;
+    padding:.45rem .9rem .45rem .7rem;font-size:.9rem;font-weight:600;box-shadow:var(--shadow);
+    margin-bottom:1.6rem;
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:#c9b49a;position:relative}
+  .status.open .dot{background:var(--green)}
+  .status.open .dot::after{
+    content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--green);
+    animation:ping 1.8s cubic-bezier(0,0,.2,1) infinite;
+  }
+  .status.closed .dot{background:#c0563b}
+  .status span.sub{font-weight:400;color:var(--muted)}
+  @keyframes ping{0%{transform:scale(.6);opacity:1}100%{transform:scale(1.6);opacity:0}}
+  .hero h1{font-size:clamp(2.6rem,6vw,4.6rem);margin-bottom:1.3rem}
+  .hero h1 em{font-style:italic;color:var(--crust);position:relative;white-space:nowrap}
+  .hero h1 em svg{position:absolute;left:0;right:0;bottom:-.18em;width:100%;height:.35em}
+  .lede{font-size:1.18rem;color:var(--muted);max-width:34ch;margin-bottom:2rem}
+  .cta{display:flex;flex-wrap:wrap;gap:.8rem}
+  .facts{display:flex;gap:2rem;margin-top:2.6rem;padding-top:1.6rem;border-top:1px dashed var(--line);flex-wrap:wrap}
+  .facts div{display:flex;flex-direction:column}
+  .facts strong{font-family:var(--serif);font-size:1.9rem;color:var(--cocoa);line-height:1}
+  .facts span{font-size:.85rem;color:var(--muted);margin-top:.35rem}
+
+  .hero-art{position:relative;aspect-ratio:1/1;max-width:520px;justify-self:center;width:100%}
+  .plate{
+    position:absolute;inset:6%;border-radius:50%;
+    background:
+      radial-gradient(circle at 35% 30%,#fffaf0 0,#f1e2c6 55%,#e5cfa8 100%);
+    box-shadow:var(--shadow-lg),inset 0 -14px 30px rgba(138,74,28,.15);
+  }
+  .plate::after{content:"";position:absolute;inset:7%;border-radius:50%;border:2px dashed rgba(138,74,28,.18)}
+  .loaf{position:absolute;inset:14% 8% 18%;filter:drop-shadow(0 26px 22px rgba(59,36,22,.35));animation:float 6s ease-in-out infinite}
+  @keyframes float{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(1deg)}}
+  .steam{position:absolute;left:30%;right:30%;top:-2%;height:30%;display:flex;justify-content:space-between;pointer-events:none}
+  .steam i{display:block;width:10px;height:100%;border-radius:10px;
+    background:linear-gradient(to top,rgba(255,255,255,.0),rgba(255,255,255,.75),rgba(255,255,255,0));
+    filter:blur(5px);opacity:0;animation:steam 4s ease-in-out infinite}
+  .steam i:nth-child(2){animation-delay:1.3s}
+  .steam i:nth-child(3){animation-delay:2.6s}
+  @keyframes steam{0%{transform:translateY(30px) scaleY(.6);opacity:0}40%{opacity:.9}100%{transform:translateY(-40px) scaleY(1.1);opacity:0}}
+  .badge{
+    position:absolute;right:0;bottom:8%;width:132px;height:132px;border-radius:50%;
+    background:var(--cocoa);color:var(--paper);display:grid;place-items:center;text-align:center;
+    box-shadow:var(--shadow-lg);transform:rotate(-10deg);
+  }
+  .badge svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 22s linear infinite}
+  .badge b{font-family:var(--serif);font-size:2.3rem;line-height:1;display:block}
+  .badge small{font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .wheat{position:absolute;left:-2%;top:10%;width:90px;transform:rotate(-24deg);opacity:.9}
+
+  /* ---------- Faixa ---------- */
+  .ribbon{background:var(--cocoa);color:var(--paper);overflow:hidden;padding:18px 0;transform:rotate(-1.2deg);margin:0 -10px;box-shadow:var(--shadow)}
+  .ribbon-track{display:flex;gap:3rem;width:max-content;animation:marquee 40s linear infinite;font-family:var(--serif);font-size:1.35rem;font-style:italic;white-space:nowrap}
+  .ribbon-track span{display:inline-flex;align-items:center;gap:3rem}
+  .ribbon-track span::after{content:"✦";font-style:normal;color:var(--crust);font-size:1rem}
+  @keyframes marquee{to{transform:translateX(-50%)}}
+
+  /* ---------- Seções ---------- */
+  section{padding:110px 0}
+  .head{max-width:640px;margin-bottom:56px}
+  .head h2{font-size:clamp(2rem,4.2vw,3.1rem);margin:.7rem 0 1rem}
+  .head p{color:var(--muted);font-size:1.08rem}
+  .center{text-align:center;margin-inline:auto}
+  .center .eyebrow::after{content:"";width:22px;height:2px;background:currentColor;border-radius:2px}
+
+  /* Fermentação */
+  .process{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;counter-reset:step;position:relative}
+  .step{
+    background:var(--flour);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px 26px;
+    box-shadow:var(--shadow);position:relative;transition:transform .3s,box-shadow .3s;
+  }
+  .step:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+  .step::before{
+    counter-increment:step;content:"0" counter(step);
+    position:absolute;top:18px;right:22px;font-family:var(--serif);font-size:2.6rem;color:var(--line);line-height:1;
+  }
+  .step .ico{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:var(--paper);margin-bottom:18px}
+  .step .ico svg{width:30px;height:30px}
+  .step h3{font-size:1.3rem;margin-bottom:.4rem}
+  .step p{color:var(--muted);font-size:.96rem}
+  .step .time{display:inline-block;margin-top:14px;font-size:.78rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--crust);background:#f8e7d2;padding:.3rem .65rem;border-radius:999px}
+
+  /* Cardápio */
+  .menu-bg{background:var(--paper);border-block:1px solid var(--line);position:relative}
+  .tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:34px;background:var(--flour);padding:6px;border-radius:999px;width:fit-content;border:1px solid var(--line)}
+  .tab{border:0;background:transparent;padding:.65rem 1.2rem;border-radius:999px;font:600 .95rem var(--sans);color:var(--muted);cursor:pointer;transition:all .2s}
+  .tab:hover{color:var(--cocoa)}
+  .tab[aria-selected="true"]{background:var(--cocoa);color:var(--flour);box-shadow:0 4px 12px -4px rgba(59,36,22,.5)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px}
+  .card{
+    background:var(--flour);border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);
+    box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;
+    animation:rise .45s ease both;
+  }
+  .card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .card .art{aspect-ratio:4/3;display:grid;place-items:center;position:relative;overflow:hidden}
+  .card .art svg{width:72%;transition:transform .5s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 14px 12px rgba(59,36,22,.28))}
+  .card:hover .art svg{transform:scale(1.07) rotate(-3deg)}
+  .tag{position:absolute;top:14px;left:14px;background:rgba(255,253,248,.92);color:var(--crust-dark);font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.3rem .65rem;border-radius:999px}
+  .card .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
+  .card h3{font-size:1.25rem;margin-bottom:.3rem}
+  .card p{color:var(--muted);font-size:.93rem;flex:1}
+  .card .row{display:flex;align-items:center;justify-content:space-between;margin-top:18px;gap:.6rem}
+  .price{font-family:var(--serif);font-size:1.4rem;color:var(--cocoa)}
+  .price small{font-family:var(--sans);font-size:.78rem;color:var(--muted)}
+  .add{
+    border:0;cursor:pointer;width:42px;height:42px;border-radius:50%;background:var(--paper);color:var(--cocoa);
+    display:grid;place-items:center;transition:background .2s,color .2s,transform .2s;flex:none
+  }
+  .add:hover{background:var(--crust);color:#fff;transform:rotate(90deg)}
+  .add.done{background:var(--green);color:#fff}
+  .add svg{width:20px;height:20px}
+
+  /* Encomenda */
+  .order{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:start}
+  .order-info ul{list-style:none;margin-top:28px;display:grid;gap:16px}
+  .order-info li{display:flex;gap:14px;align-items:flex-start}
+  .order-info li .n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--cocoa);color:var(--paper);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+  .order-info li b{display:block;color:var(--cocoa)}
+  .order-info li span{color:var(--muted);font-size:.95rem}
+  .note{margin-top:28px;padding:18px 20px;border-radius:16px;background:#fff6e6;border:1px dashed #e1b884;color:var(--crust-dark);font-size:.95rem}
+  form.panel{
+    background:var(--flour);border:1px solid var(--line);border-radius:28px;padding:34px;box-shadow:var(--shadow-lg);position:relative
+  }
+  form.panel::before{content:"";position:absolute;inset:-1px -1px auto;height:6px;border-radius:28px 28px 0 0;background:linear-gradient(90deg,var(--crust),#e5a35d,var(--crust))}
+  .panel h3{font-size:1.6rem;margin-bottom:.3rem}
+  .panel > p{color:var(--muted);margin-bottom:24px;font-size:.95rem}
+  .cart{border:1px solid var(--line);border-radius:16px;margin-bottom:22px;overflow:hidden}
+  .cart-empty{padding:22px;text-align:center;color:var(--muted);font-size:.93rem;background:repeating-linear-gradient(-45deg,transparent 0 10px,rgba(230,214,189,.25) 10px 20px)}
+  .cart-item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+  .cart-item:last-child{border-bottom:0}
+  .cart-item .nm{flex:1;font-weight:600;color:var(--cocoa);font-size:.95rem}
+  .cart-item .nm small{display:block;font-weight:400;color:var(--muted)}
+  .qty{display:flex;align-items:center;gap:4px;background:var(--paper);border-radius:999px;padding:3px}
+  .qty button{width:28px;height:28px;border:0;border-radius:50%;background:var(--flour);cursor:pointer;font-weight:700;color:var(--cocoa)}
+  .qty button:hover{background:var(--crust);color:#fff}
+  .qty output{min-width:22px;text-align:center;font-weight:700;font-size:.9rem}
+  .cart-total{display:flex;justify-content:space-between;padding:14px 16px;background:var(--paper);font-weight:700;color:var(--cocoa)}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.full{grid-column:1/-1}
+  label{font-size:.85rem;font-weight:600;color:var(--cocoa)}
+  input,select,textarea{
+    font:inherit;font-size:.98rem;color:var(--ink);background:var(--cream);border:1.5px solid var(--line);border-radius:12px;padding:.8rem .95rem;transition:border-color .2s,background .2s;width:100%
+  }
+  input:hover,select:hover,textarea:hover{border-color:#d6bf9c}
+  input:focus,select:focus,textarea:focus{background:#fff;border-color:var(--crust);outline:none}
+  textarea{resize:vertical;min-height:84px}
+  .seg{display:flex;gap:8px}
+  .seg label{flex:1;cursor:pointer}
+  .seg input{position:absolute;opacity:0;pointer-events:none}
+  .seg span{display:block;text-align:center;padding:.75rem;border-radius:12px;border:1.5px solid var(--line);background:var(--cream);font-weight:600;color:var(--muted);transition:all .2s}
+  .seg input:checked + span{border-color:var(--cocoa);background:var(--cocoa);color:var(--flour)}
+  .seg input:focus-visible + span{outline:3px solid var(--crust);outline-offset:2px}
+  .submit{width:100%;margin-top:22px;padding:1.1rem;font-size:1.05rem}
+  .err{color:#b3412a;font-size:.88rem;margin-top:10px;min-height:1.2em;text-align:center}
+
+  /* Horários / Local */
+  .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+  .box{background:var(--flour);border:1px solid var(--line);border-radius:var(--radius);padding:32px;box-shadow:var(--shadow)}
+  .box h3{font-size:1.5rem;margin-bottom:18px;display:flex;align-items:center;gap:.6rem}
+  .box h3 svg{width:26px;height:26px;color:var(--crust)}
+  .hours{list-style:none}
+  .hours li{display:flex;justify-content:space-between;padding:.75rem 0;border-bottom:1px dashed var(--line);font-size:1rem}
+  .hours li:last-child{border-bottom:0}
+  .hours li.today{font-weight:700;color:var(--cocoa)}
+  .hours li.today span:first-child::after{content:"hoje";margin-left:.5rem;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;background:var(--crust);color:#fff;padding:.15rem .45rem;border-radius:999px;vertical-align:middle}
+  .map{
+    border-radius:16px;height:190px;margin-bottom:18px;position:relative;overflow:hidden;
+    background:
+      linear-gradient(90deg,transparent 46%,#fff 46% 50%,transparent 50%),
+      linear-gradient(0deg,transparent 58%,#fff 58% 62%,transparent 62%),
+      linear-gradient(28deg,transparent 70%,#fff 70% 73%,transparent 73%),
+      linear-gradient(90deg,transparent 14%,#fff 14% 16%,transparent 16%),
+      #e9dcc4;
+  }
+  .map::before{content:"";position:absolute;left:58%;top:12%;width:26%;height:30%;background:#cfdcb5;border-radius:10px}
+  .map .pin{position:absolute;left:48%;top:60%;transform:translate(-50%,-100%);width:44px;animation:bob 2.4s ease-in-out infinite}
+  @keyframes bob{50%{transform:translate(-50%,-112%)}}
+  .addr{color:var(--muted)}
+  .addr b{color:var(--cocoa);display:block;font-size:1.05rem}
+
+  /* Rodapé */
+  footer{background:var(--cocoa);color:#d9c6ad;padding:64px 0 30px;margin-top:40px;position:relative}
+  footer::before{
+    content:"";position:absolute;left:0;right:0;top:-28px;height:30px;
+    background:radial-gradient(circle at 20px 30px,var(--cocoa) 20px,transparent 21px) 0 0/40px 30px repeat-x;
+  }
+  .foot{display:flex;justify-content:space-between;gap:2rem;flex-wrap:wrap;align-items:flex-end}
+  footer .brand b{color:var(--paper)}
+  footer .brand small{color:#bfa588}
+  footer p{max-width:40ch;margin-top:1rem}
+  .copy{margin-top:40px;padding-top:22px;border-top:1px solid rgba(255,255,255,.1);font-size:.85rem;color:#a88c70;display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem}
+
+  /* WhatsApp flutuante */
+  .fab{
+    position:fixed;right:20px;bottom:20px;z-index:60;width:60px;height:60px;border-radius:50%;
+    background:var(--wa);display:grid;place-items:center;box-shadow:0 10px 30px -6px rgba(37,211,102,.6);
+    transition:transform .2s;
+  }
+  .fab:hover{transform:scale(1.08)}
+  .fab svg{width:32px;height:32px}
+  .fab .count{position:absolute;top:-4px;right:-4px;background:var(--crust);color:#fff;font-size:.75rem;font-weight:700;min-width:22px;height:22px;border-radius:999px;display:none;place-items:center;padding:0 5px;border:2px solid var(--cream)}
+  .fab .count.on{display:grid}
+
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,140%);z-index:70;
+    background:var(--cocoa);color:var(--paper);padding:.85rem 1.3rem;border-radius:999px;font-weight:600;font-size:.95rem;
+    box-shadow:var(--shadow-lg);transition:transform .35s cubic-bezier(.2,.8,.2,1);
+  }
+  .toast.show{transform:translate(-50%,0)}
+
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
+  .reveal.in{opacity:1;transform:none}
+
+  @media (max-width:900px){
+    .links{display:none}
+    .hero{padding:40px 0 70px}
+    .hero-grid,.order,.info-grid{grid-template-columns:1fr}
+    .hero-art{max-width:380px;order:-1}
+    .process{grid-template-columns:1fr 1fr}
+    section{padding:80px 0}
+  }
+  @media (max-width:560px){
+    .process{grid-template-columns:1fr}
+    .fields{grid-template-columns:1fr}
+    form.panel{padding:24px 20px}
+    .nav .btn span{display:none}
+    .nav .btn{padding:.7rem}
+    .badge{width:104px;height:104px}
+    .badge b{font-size:1.8rem}
+    .tabs{width:100%;border-radius:18px}
+    .tab{flex:1}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation:none!important;transition:none!important}
+    .reveal{opacity:1;transform:none}
+    html{scroll-behavior:auto}
+  }
+</style>
+</head>
+<body>
+
+<!-- Símbolos SVG reutilizáveis -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="crustG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#d98a3d"/><stop offset=".55" stop-color="#b8692a"/><stop offset="1" stop-color="#7f4118"/>
+    </linearGradient>
+    <linearGradient id="lightG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f0c27a"/><stop offset="1" stop-color="#c98a45"/>
+    </linearGradient>
+    <linearGradient id="darkG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#8a5432"/><stop offset="1" stop-color="#4a2814"/>
+    </linearGradient>
+    <radialGradient id="shine" cx=".35" cy=".25" r=".6">
+      <stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <symbol id="i-wa" viewBox="0 0 32 32"><path fill="currentColor" d="M16 3C8.8 3 3 8.7 3 15.8c0 2.5.7 4.9 2 7L3 29l6.4-2c2 1.1 4.3 1.7 6.6 1.7 7.2 0 13-5.7 13-12.8S23.2 3 16 3zm0 23.4c-2.1 0-4.1-.6-5.8-1.7l-.4-.3-3.8 1.2 1.2-3.7-.3-.4a10.4 10.4 0 0 1-1.6-5.6C5.3 10 10.1 5.3 16 5.3S26.7 10 26.7 15.8 21.9 26.4 16 26.4zm5.9-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2l-1 1.2c-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6.3-.5c.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.1 1.1-1.1 2.7s1.2 3.2 1.3 3.4c.2.2 2.3 3.5 5.6 4.9 2.8 1.1 3.3.9 3.9.8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.6-.4z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" fill="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" fill="none"/></symbol>
+
+  <!-- Pães -->
+  <symbol id="p-campanha" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="124" rx="80" ry="10" fill="#000" opacity=".12"/>
+    <path d="M18 92C14 52 54 22 100 22s86 30 82 70c-2 22-38 32-82 32S20 114 18 92z" fill="url(#crustG)"/>
+    <path d="M18 92C14 52 54 22 100 22s86 30 82 70c-2 22-38 32-82 32S20 114 18 92z" fill="url(#shine)"/>
+    <path d="M48 50c26 22 78 22 104 0" stroke="#f6dcb0" stroke-width="7" fill="none" stroke-linecap="round" opacity=".9"/>
+    <path d="M60 74c22 14 58 14 80 0" stroke="#f6dcb0" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"/>
+    <g fill="#fff" opacity=".55"><circle cx="70" cy="40" r="1.6"/><circle cx="120" cy="36" r="1.4"/><circle cx="140" cy="60" r="1.8"/><circle cx="54" cy="66" r="1.3"/><circle cx="100" cy="92" r="1.5"/></g>
+  </symbol>
+  <symbol id="p-baguete" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="112" rx="88" ry="8" fill="#000" opacity=".12"/>
+    <g transform="rotate(-14 100 70)">
+      <rect x="8" y="50" width="184" height="44" rx="22" fill="url(#lightG)"/>
+      <rect x="8" y="50" width="184" height="44" rx="22" fill="url(#shine)"/>
+      <g stroke="#fbe8c4" stroke-width="5" stroke-linecap="round" fill="none"><path d="M34 66l22 12"/><path d="M68 64l22 12"/><path d="M102 64l22 12"/><path d="M136 64l22 12"/></g>
+    </g>
+  </symbol>
+  <symbol id="p-integral" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="122" rx="76" ry="9" fill="#000" opacity=".14"/>
+    <path d="M26 112V64c0-24 32-40 74-40s74 16 74 40v48z" fill="url(#darkG)" />
+    <path d="M26 112V64c0-24 32-40 74-40s74 16 74 40v48z" fill="url(#shine)"/>
+    <g fill="#e9c891"><ellipse cx="60" cy="48" rx="4" ry="2" transform="rotate(-20 60 48)"/><ellipse cx="86" cy="38" rx="4" ry="2" transform="rotate(15 86 38)"/><ellipse cx="114" cy="40" rx="4" ry="2" transform="rotate(-30 114 40)"/><ellipse cx="140" cy="50" rx="4" ry="2" transform="rotate(25 140 50)"/><ellipse cx="74" cy="58" rx="4" ry="2" transform="rotate(40 74 58)"/><ellipse cx="128" cy="62" rx="4" ry="2" transform="rotate(-10 128 62)"/><ellipse cx="100" cy="54" rx="4" ry="2"/></g>
+  </symbol>
+  <symbol id="p-focaccia" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="118" rx="84" ry="9" fill="#000" opacity=".12"/>
+    <rect x="16" y="40" width="168" height="72" rx="20" fill="url(#lightG)"/>
+    <rect x="16" y="40" width="168" height="72" rx="20" fill="url(#shine)"/>
+    <g fill="#a86a2c" opacity=".55"><circle cx="44" cy="62" r="5"/><circle cx="76" cy="84" r="5"/><circle cx="108" cy="60" r="5"/><circle cx="140" cy="88" r="5"/><circle cx="160" cy="58" r="5"/><circle cx="54" cy="94" r="5"/></g>
+    <g fill="#4f7a2c"><path d="M88 70c6-8 14-8 18-2-6 6-12 6-18 2z"/><path d="M124 72c6-8 14-8 18-2-6 6-12 6-18 2z"/><path d="M40 78c6-8 14-8 18-2-6 6-12 6-18 2z"/></g>
+    <g fill="#8a2e2e"><circle cx="64" cy="58" r="5"/><circle cx="150" cy="74" r="5"/><circle cx="102" cy="94" r="5"/></g>
+  </symbol>
+  <symbol id="p-croissant" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="116" rx="80" ry="9" fill="#000" opacity=".12"/>
+    <path d="M20 96c4-34 30-58 80-62 50 4 76 28 80 62-14 6-30-2-38-14-10 14-26 20-42 20s-32-6-42-20c-8 12-24 20-38 14z" fill="url(#lightG)"/>
+    <path d="M20 96c4-34 30-58 80-62 50 4 76 28 80 62-14 6-30-2-38-14-10 14-26 20-42 20s-32-6-42-20c-8 12-24 20-38 14z" fill="url(#shine)"/>
+    <g stroke="#9a5a22" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"><path d="M62 46c6 18 6 34-4 50"/><path d="M100 36v66"/><path d="M138 46c-6 18-6 34 4 50"/></g>
+  </symbol>
+  <symbol id="p-cafe" viewBox="0 0 200 140">
+    <ellipse cx="96" cy="124" rx="70" ry="8" fill="#000" opacity=".12"/>
+    <path d="M44 50h104l-10 64c-1 6-6 10-12 10H66c-6 0-11-4-12-10z" fill="#f7efe2"/>
+    <path d="M148 62h8c12 0 18 8 18 18s-8 18-20 18h-8" stroke="#f7efe2" stroke-width="9" fill="none"/>
+    <ellipse cx="96" cy="50" rx="52" ry="9" fill="#5a3218"/>
+    <ellipse cx="96" cy="50" rx="34" ry="5" fill="#c4874e" opacity=".8"/>
+    <path d="M44 64h104" stroke="#b8692a" stroke-width="6"/>
+    <g stroke="#cdbba3" stroke-width="5" fill="none" stroke-linecap="round" opacity=".7"><path d="M80 34c-6-8 6-12 0-22"/><path d="M104 34c-6-8 6-12 0-22"/></g>
+  </symbol>
+  <symbol id="p-pao-queijo" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="120" rx="80" ry="9" fill="#000" opacity=".12"/>
+    <circle cx="62" cy="86" r="30" fill="url(#lightG)"/><circle cx="62" cy="86" r="30" fill="url(#shine)"/>
+    <circle cx="138" cy="86" r="30" fill="url(#lightG)"/><circle cx="138" cy="86" r="30" fill="url(#shine)"/>
+    <circle cx="100" cy="58" r="32" fill="url(#lightG)"/><circle cx="100" cy="58" r="32" fill="url(#shine)"/>
+    <g fill="#b8732f" opacity=".5"><circle cx="90" cy="50" r="2.5"/><circle cx="112" cy="66" r="2"/><circle cx="54" cy="80" r="2.5"/><circle cx="146" cy="92" r="2"/></g>
+  </symbol>
+  <symbol id="p-bolo" viewBox="0 0 200 140">
+    <ellipse cx="100" cy="122" rx="82" ry="9" fill="#000" opacity=".12"/>
+    <path d="M30 70h140v42c0 6-4 10-10 10H40c-6 0-10-4-10-10z" fill="#e0a25a"/>
+    <path d="M30 86h140" stroke="#f6e3c4" stroke-width="6"/>
+    <path d="M30 70c0-20 30-34 70-34s70 14 70 34z" fill="#5a3218"/>
+    <path d="M30 70c8 10 16-4 24 6s16-6 24 4 16-6 24 4 16-6 24 4 16-6 24 4 16-6 16-8" fill="none" stroke="#5a3218" stroke-width="7" stroke-linecap="round"/>
+    <circle cx="100" cy="34" r="8" fill="#c0392b"/><path d="M100 26c2-8 8-10 12-10" stroke="#4f7a2c" stroke-width="3" fill="none"/>
+  </symbol>
+</svg>
+
+<header id="top">
+  <nav class="wrap nav" aria-label="Principal">
+    <a class="brand" href="#top" aria-label="Forno da Vila, início">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r="31" fill="#3b2416"/>
+        <path d="M12 44c0-14 9-24 20-24s20 10 20 24z" fill="#c4772f"/>
+        <path d="M18 34q4-6 7 0M28 30q4-6 8 0M39 34q4-6 7 0" stroke="#f6e3c4" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+        <path d="M10 46h44" stroke="#f6e3c4" stroke-width="2.4" stroke-linecap="round"/>
+      </svg>
+      <span><b>Forno da Vila</b><small>Padaria de bairro</small></span>
+    </a>
+    <ul class="links">
+      <li><a href="#fermentacao">Nosso pão</a></li>
+      <li><a href="#cardapio">Cardápio</a></li>
+      <li><a href="#encomenda">Encomendas</a></li>
+      <li><a href="#visite">Horários</a></li>
+    </ul>
+    <a class="btn btn-wa" href="#encomenda" data-wa-direct>
+      <svg aria-hidden="true"><use href="#i-wa"/></svg><span>Encomendar</span>
+    </a>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="status" id="status" role="status" aria-live="polite">
+          <i class="dot" aria-hidden="true"></i><span id="status-text">Abrimos às 6h</span>
+        </div>
+        <h1 id="hero-title">Pão de verdade, <em>todo dia<svg viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 14C50 4 150 4 198 12" stroke="#e5a35d" stroke-width="5" fill="none" stroke-linecap="round"/></svg></em> às 6h.</h1>
+        <p class="lede">Fermentação natural, farinha boa e forno ligado antes do sol nascer. A padaria da esquina, do jeito que deveria ser.</p>
+        <div class="cta">
+          <a class="btn btn-wa" href="#encomenda"><svg aria-hidden="true"><use href="#i-wa"/></svg>Encomendar pelo WhatsApp</a>
+          <a class="btn btn-ghost" href="#cardapio">Ver cardápio</a>
+        </div>
+        <div class="facts">
+          <div><strong>6h</strong><span>porta aberta</span></div>
+          <div><strong>36h</strong><span>de fermentação</span></div>
+          <div><strong>0</strong><span>fermento químico</span></div>
+        </div>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="plate"></div>
+        <svg class="wheat" viewBox="0 0 60 200">
+          <path d="M30 200V40" stroke="#c99a52" stroke-width="3"/>
+          <g fill="#e0b46a">
+            <ellipse cx="22" cy="50" rx="7" ry="14" transform="rotate(-25 22 50)"/><ellipse cx="38" cy="50" rx="7" ry="14" transform="rotate(25 38 50)"/>
+            <ellipse cx="22" cy="78" rx="7" ry="14" transform="rotate(-25 22 78)"/><ellipse cx="38" cy="78" rx="7" ry="14" transform="rotate(25 38 78)"/>
+            <ellipse cx="22" cy="106" rx="7" ry="14" transform="rotate(-25 22 106)"/><ellipse cx="38" cy="106" rx="7" ry="14" transform="rotate(25 38 106)"/>
+            <ellipse cx="30" cy="28" rx="6" ry="14"/>
+          </g>
+        </svg>
+        <svg class="loaf" viewBox="0 0 200 140"><use href="#p-campanha"/></svg>
+        <div class="steam"><i></i><i></i><i></i></div>
+        <div class="badge">
+          <svg viewBox="0 0 100 100">
+            <defs><path id="circ" d="M50 50m-38 0a38 38 0 1 1 76 0a38 38 0 1 1-76 0"/></defs>
+            <text font-size="8.6" letter-spacing="2.4" fill="#e5a35d" font-family="system-ui,sans-serif" font-weight="700"><textPath href="#circ">FERMENTAÇÃO NATURAL • DESDE CEDO • </textPath></text>
+          </svg>
+          <div><b>6h</b><small>saindo<br>do forno</small></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="ribbon" aria-hidden="true">
+    <div class="ribbon-track">
+      <span>Fermentação natural</span><span>Forno aceso às 6h</span><span>Encomendas pelo WhatsApp</span><span>Feito no bairro</span><span>Farinha selecionada</span><span>Sem pressa, com sabor</span>
+      <span>Fermentação natural</span><span>Forno aceso às 6h</span><span>Encomendas pelo WhatsApp</span><span>Feito no bairro</span><span>Farinha selecionada</span><span>Sem pressa, com sabor</span>
+    </div>
+  </div>
+
+  <!-- FERMENTAÇÃO -->
+  <section id="fermentacao" aria-labelledby="ferm-title">
+    <div class="wrap">
+      <div class="head center reveal">
+        <span class="eyebrow">Nosso pão</span>
+        <h2 id="ferm-title">O segredo é o tempo</h2>
+        <p>Nosso levain é alimentado todos os dias. Cada pão leva farinha, água, sal e paciência — sem fermento químico, sem atalho.</p>
+      </div>
+      <div class="process">
+        <article class="step reveal">
+          <div class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#b8692a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h14l-1 4v14a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V10z"/><path d="M10 16h12"/><circle cx="14" cy="21" r="1.2" fill="#b8692a"/><circle cx="18" cy="19" r="1" fill="#b8692a"/></svg></div>
+          <h3>Levain vivo</h3>
+          <p>Fermento natural cultivado na casa, alimentado diariamente com farinha e água.</p>
+          <span class="time">todo dia</span>
+        </article>
+        <article class="step reveal">
+          <div class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#b8692a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20c0-6 5-10 11-10s11 4 11 10"/><path d="M3 20h26v3a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path d="M12 14l2 2M18 13l1 2"/></svg></div>
+          <h3>Mistura e dobras</h3>
+          <p>A massa descansa e ganha força com dobras feitas à mão, sem pressa.</p>
+          <span class="time">4 horas</span>
+        </article>
+        <article class="step reveal">
+          <div class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#b8692a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/></svg></div>
+          <h3>Fermentação lenta</h3>
+          <p>Uma longa noite na geladeira desenvolve sabor, aroma e casca crocante.</p>
+          <span class="time">até 36 horas</span>
+        </article>
+        <article class="step reveal">
+          <div class="ico"><svg viewBox="0 0 32 32" fill="none" stroke="#b8692a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="24" height="18" rx="3"/><path d="M4 14h24"/><path d="M11 20c2-3 8-3 10 0"/><path d="M12 4c-1 1 1 2 0 3M16 4c-1 1 1 2 0 3M20 4c-1 1 1 2 0 3"/></svg></div>
+          <h3>Forno às 6h</h3>
+          <p>Assado na madrugada para chegar quentinho no balcão quando a porta abre.</p>
+          <span class="time">de madrugada</span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- CARDÁPIO -->
+  <section id="cardapio" class="menu-bg" aria-labelledby="menu-title">
+    <div class="wrap">
+      <div class="head reveal">
+        <span class="eyebrow">Cardápio</span>
+        <h2 id="menu-title">Do forno para a sua mesa</h2>
+        <p>Toque no <b>+</b> para montar sua encomenda. A gente separa e avisa quando estiver pronto.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Categorias">
+        <button class="tab" role="tab" aria-selected="true" data-cat="todos">Todos</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="paes">Pães</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="doces">Doces</button>
+        <button class="tab" role="tab" aria-selected="false" data-cat="cafe">Café</button>
+      </div>
+      <div class="grid" id="grid" role="tabpanel" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- ENCOMENDA -->
+  <section id="encomenda" aria-labelledby="order-title">
+    <div class="wrap order">
+      <div class="order-info reveal">
+        <span class="eyebrow">Encomendas</span>
+        <div class="head" style="margin-bottom:0">
+          <h2 id="order-title">Encomende pelo WhatsApp</h2>
+          <p>Monte o pedido aqui e envie direto para a gente. Sem cadastro, sem aplicativo novo.</p>
+        </div>
+        <ul>
+          <li><i class="n">1</i><div><b>Escolha os pães</b><span>Adicione itens do cardápio ou escreva o que precisa.</span></div></li>
+          <li><i class="n">2</i><div><b>Diga quando quer</b><span>Escolha o dia e se vai retirar ou receber em casa.</span></div></li>
+          <li><i class="n">3</i><div><b>Envie pelo WhatsApp</b><span>A mensagem já vai pronta. A gente confirma rapidinho.</span></div></li>
+        </ul>
+        <p class="note"><b>Dica:</b> pães de fermentação natural levam tempo. Para garantir o seu, encomende até as 18h do dia anterior.</p>
+      </div>
+
+      <form class="panel reveal" id="orderForm" novalidate>
+        <h3>Seu pedido</h3>
+        <p>Revise os itens e complete os dados abaixo.</p>
+        <div class="cart" id="cart" aria-live="polite"></div>
+        <div class="fields">
+          <div class="field">
+            <label for="nome">Seu nome</label>
+            <input id="nome" name="nome" autocomplete="name" placeholder="Como podemos te chamar?" required>
+          </div>
+          <div class="field">
+            <label for="dia">Para quando</label>
+            <input id="dia" name="dia" type="date" required>
+          </div>
+          <div class="field full">
+            <label id="modo-label">Como prefere</label>
+            <div class="seg" role="radiogroup" aria-labelledby="modo-label">
+              <label><input type="radio" name="modo" value="Retirar na padaria" checked><span>Retirar na padaria</span></label>
+              <label><input type="radio" name="modo" value="Entrega no bairro"><span>Entrega no bairro</span></label>
+            </div>
+          </div>
+          <div class="field full" id="endField" hidden>
+            <label for="endereco">Endereço de entrega</label>
+            <input id="endereco" name="endereco" autocomplete="street-address" placeholder="Rua, número e complemento">
+          </div>
+          <div class="field full">
+            <label for="obs">Observações</label>
+            <textarea id="obs" name="obs" placeholder="Ex.: pão bem assado, fatiado, horário de retirada…"></textarea>
+          </div>
+        </div>
+        <button class="btn btn-wa submit" type="submit"><svg aria-hidden="true"><use href="#i-wa"/></svg>Enviar pedido pelo WhatsApp</button>
+        <p class="err" id="err" role="alert"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- HORÁRIOS -->
+  <section id="visite" aria-labelledby="visit-title" style="padding-top:20px">
+    <div class="wrap">
+      <div class="head center reveal">
+        <span class="eyebrow">Visite a gente</span>
+        <h2 id="visit-title">O cheirinho começa cedo</h2>
+      </div>
+      <div class="info-grid">
+        <div class="box reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Horários</h3>
+          <ul class="hours" id="hours"></ul>
+        </div>
+        <div class="box reveal">
+          <h3><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>Onde estamos</h3>
+          <div class="map" aria-hidden="true">
+            <svg class="pin" viewBox="0 0 40 52"><path d="M20 50S4 32 4 18a16 16 0 0 1 32 0c0 14-16 32-16 32z" fill="#b8692a" stroke="#fff" stroke-width="3"/><circle cx="20" cy="18" r="6" fill="#fff"/></svg>
+          </div>
+          <p class="addr"><b>Forno da Vila</b>Na esquina da vila — passa aqui, que o pão está quentinho.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top">
+          <svg viewBox="0 0 64 64" aria-hidden="true" width="42" height="42"><circle cx="32" cy="32" r="31" fill="#f4ead8"/><path d="M12 44c0-14 9-24 20-24s20 10 20 24z" fill="#c4772f"/><path d="M18 34q4-6 7 0M28 30q4-6 8 0M39 34q4-6 7 0" stroke="#f6e3c4" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M10 46h44" stroke="#3b2416" stroke-width="2.4" stroke-linecap="round"/></svg>
+          <span><b>Forno da Vila</b><small>Padaria de bairro</small></span>
+        </a>
+        <p>Pão de fermentação natural, feito com calma e assado cedo. Abrimos às 6h.</p>
+      </div>
+      <a class="btn btn-wa" href="#encomenda" data-wa-direct><svg aria-hidden="true"><use href="#i-wa"/></svg>Falar no WhatsApp</a>
+    </div>
+    <div class="copy"><span>© <span id="year"></span> Forno da Vila</span><span>Feito com farinha, água, sal e tempo.</span></div>
+  </div>
+</footer>
+
+<a class="fab" href="#encomenda" aria-label="Ir para encomenda pelo WhatsApp">
+  <svg aria-hidden="true" style="color:#fff"><use href="#i-wa"/></svg>
+  <span class="count" id="fabCount">0</span>
+</a>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  // ====== CONFIGURAÇÃO — troque pelo número real da padaria (DDI + DDD + número, só dígitos) ======
+  const WHATSAPP = "5500000000000";
+
+  // Horários: [abre, fecha] em horas decimais; null = fechado. 0 = domingo.
+  const HORARIOS = {
+    0: [6, 12],   // domingo
+    1: [6, 19], 2: [6, 19], 3: [6, 19], 4: [6, 19], 5: [6, 19],
+    6: [6, 14]    // sábado
+  };
+  const DIAS = ["Domingo","Segunda","Terça","Quarta","Quinta","Sexta","Sábado"];
+
+  const PRODUTOS = [
+    {id:"campanha", nome:"Pão de campanha", desc:"Casca crocante, miolo aberto e aquele azedinho suave do levain.", preco:24, un:"un.", cat:"paes", art:"p-campanha", bg:"#f3dcc0", tag:"O mais pedido"},
+    {id:"integral", nome:"Integral com sementes", desc:"Farinha integral, girassol, linhaça e gergelim. Fermentação de 36h.", preco:28, un:"un.", cat:"paes", art:"p-integral", bg:"#e7d5c0"},
+    {id:"baguete", nome:"Baguete rústica", desc:"Longa fermentação, casca fina e estalante. Perfeita para o café.", preco:12, un:"un.", cat:"paes", art:"p-baguete", bg:"#f5e4c8"},
+    {id:"focaccia", nome:"Focaccia da casa", desc:"Azeite, alecrim, tomate e flor de sal. Macia por dentro.", preco:32, un:"assadeira", cat:"paes", art:"p-focaccia", bg:"#efe0c2", tag:"Fim de semana"},
+    {id:"croissant", nome:"Croissant de manteiga", desc:"Massa folhada laminada à mão, com manteiga de verdade.", preco:11, un:"un.", cat:"doces", art:"p-croissant", bg:"#f8e6c9"},
+    {id:"paoqueijo", nome:"Pão de queijo", desc:"Polvilho e queijo meia-cura, saindo do forno toda manhã.", preco:3.5, un:"un.", cat:"doces", art:"p-pao-queijo", bg:"#f6e7c4"},
+    {id:"bolo", nome:"Bolo de chocolate", desc:"Fofinho, com cobertura cremosa. Fatia ou inteiro por encomenda.", preco:9, un:"fatia", cat:"doces", art:"p-bolo", bg:"#ecd6c3"},
+    {id:"cafe", nome:"Café coado", desc:"Grãos especiais coados na hora. Combina com tudo daqui.", preco:6, un:"xícara", cat:"cafe", art:"p-cafe", bg:"#e9dccb"}
+  ];
+
+  const $ = s => document.querySelector(s);
+  const brl = v => v.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+  const fmtH = h => { const H = Math.floor(h), M = Math.round((h - H) * 60); return M ? `${H}h${String(M).padStart(2,"0")}` : `${H}h`; };
+  const cart = new Map();
+
+  /* ---------- Status aberto/fechado ---------- */
+  function updateStatus(){
+    const now = new Date(), d = now.getDay(), h = now.getHours() + now.getMinutes()/60;
+    const today = HORARIOS[d], el = $("#status"), txt = $("#status-text");
+    el.classList.remove("open","closed");
+    if (today && h >= today[0] && h < today[1]) {
+      el.classList.add("open");
+      txt.innerHTML = `Aberto agora <span class="sub">· até ${fmtH(today[1])}</span>`;
+    } else {
+      el.classList.add("closed");
+      let next;
+      if (today && h < today[0]) next = "hoje às " + fmtH(today[0]);
+      else {
+        for (let i = 1; i <= 7; i++) {
+          const nd = (d + i) % 7;
+          if (HORARIOS[nd]) { next = (i === 1 ? "amanhã" : DIAS[nd].toLowerCase()) + " às " + fmtH(HORARIOS[nd][0]); break; }
+        }
+      }
+      txt.innerHTML = `Fechado <span class="sub">· abrimos ${next}</span>`;
+    }
+  }
+
+  function renderHours(){
+    const d = new Date().getDay(), order = [1,2,3,4,5,6,0];
+    $("#hours").innerHTML = order.map(i => {
+      const h = HORARIOS[i];
+      return `<li class="${i === d ? "today" : ""}"><span>${DIAS[i]}</span><span>${h ? fmtH(h[0]) + " – " + fmtH(h[1]) : "Fechado"}</span></li>`;
+    }).join("");
+  }
+
+  /* ---------- Cardápio ---------- */
+  function renderGrid(cat = "todos"){
+    const list = PRODUTOS.filter(p => cat === "todos" || p.cat === cat);
+    $("#grid").innerHTML = list.map((p, i) => `
+      <article class="card" style="animation-delay:${i * 60}ms">
+        <div class="art" style="background:radial-gradient(circle at 50% 60%,#fffaf0 0,${p.bg} 70%)">
+          ${p.tag ? `<span class="tag">${p.tag}</span>` : ""}
+          <svg viewBox="0 0 200 140" aria-hidden="true"><use href="#${p.art}"/></svg>
+        </div>
+        <div class="body">
+          <h3>${p.nome}</h3>
+          <p>${p.desc}</p>
+          <div class="row">
+            <span class="price">${brl(p.preco)} <small>/ ${p.un}</small></span>
+            <button class="add" type="button" data-add="${p.id}" aria-label="Adicionar ${p.nome} à encomenda">
+              <svg aria-hidden="true"><use href="#i-plus"/></svg>
+            </button>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+
+  document.querySelectorAll(".tab").forEach(t => t.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(x => x.setAttribute("aria-selected", x === t));
+    renderGrid(t.dataset.cat);
+  }));
+
+  $("#grid").addEventListener("click", e => {
+    const b = e.target.closest("[data-add]"); if (!b) return;
+    const p = PRODUTOS.find(x => x.id === b.dataset.add);
+    cart.set(p.id, (cart.get(p.id) || 0) + 1);
+    renderCart();
+    b.classList.add("done"); b.innerHTML = '<svg aria-hidden="true"><use href="#i-check"/></svg>';
+    setTimeout(() => { b.classList.remove("done"); b.innerHTML = '<svg aria-hidden="true"><use href="#i-plus"/></svg>'; }, 1100);
+    toast(`${p.nome} adicionado ✓`);
+  });
+
+  /* ---------- Carrinho ---------- */
+  function renderCart(){
+    const el = $("#cart"); let total = 0, count = 0;
+    if (!cart.size) {
+      el.innerHTML = `<div class="cart-empty">Nenhum item ainda. <a href="#cardapio">Escolha no cardápio</a> ou descreva nas observações.</div>`;
+    } else {
+      el.innerHTML = [...cart].map(([id, q]) => {
+        const p = PRODUTOS.find(x => x.id === id); total += p.preco * q; count += q;
+        return `<div class="cart-item"><span class="nm">${p.nome}<small>${brl(p.preco)} / ${p.un}</small></span>
+          <span class="qty"><button type="button" data-q="${id}" data-d="-1" aria-label="Diminuir ${p.nome}">−</button><output>${q}</output><button type="button" data-q="${id}" data-d="1" aria-label="Aumentar ${p.nome}">+</button></span></div>`;
+      }).join("") + `<div class="cart-total"><span>Total estimado</span><span>${brl(total)}</span></div>`;
+    }
+    const fc = $("#fabCount"); fc.textContent = count; fc.classList.toggle("on", count > 0);
+  }
+  $("#cart").addEventListener("click", e => {
+    const b = e.target.closest("[data-q]"); if (!b) return;
+    const n = (cart.get(b.dataset.q) || 0) + Number(b.dataset.d);
+    n > 0 ? cart.set(b.dataset.q, n) : cart.delete(b.dataset.q);
+    renderCart();
+  });
+
+  /* ---------- Formulário ---------- */
+  const form = $("#orderForm"), dia = $("#dia");
+  const pad = n => String(n).padStart(2, "0");
+  const iso = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const amanha = new Date(); amanha.setDate(amanha.getDate() + 1);
+  dia.min = iso(new Date()); dia.value = iso(amanha);
+
+  form.addEventListener("change", e => {
+    if (e.target.name === "modo") $("#endField").hidden = e.target.value !== "Entrega no bairro";
+  });
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(form), err = $("#err");
+    const nome = f.get("nome").trim(), obs = f.get("obs").trim(), modo = f.get("modo"), end = f.get("endereco").trim();
+    if (!nome) { err.textContent = "Conta pra gente seu nome 🙂"; $("#nome").focus(); return; }
+    if (!cart.size && !obs) { err.textContent = "Adicione um item do cardápio ou descreva o pedido nas observações."; return; }
+    if (modo === "Entrega no bairro" && !end) { err.textContent = "Informe o endereço para entrega."; $("#endereco").focus(); return; }
+    err.textContent = "";
+
+    const [y, m, d] = (f.get("dia") || iso(amanha)).split("-");
+    let total = 0;
+    const itens = [...cart].map(([id, q]) => { const p = PRODUTOS.find(x => x.id === id); total += p.preco * q; return `• ${q}× ${p.nome}`; });
+    const msg = [
+      `Olá, Forno da Vila! 🥖 Gostaria de fazer uma encomenda.`,
+      ``,
+      `*Nome:* ${nome}`,
+      `*Para:* ${d}/${m}/${y}`,
+      `*Como:* ${modo}`,
+      end && modo === "Entrega no bairro" ? `*Endereço:* ${end}` : null,
+      itens.length ? `\n*Itens:*\n${itens.join("\n")}\n*Total estimado:* ${brl(total)}` : null,
+      obs ? `\n*Observações:* ${obs}` : null
+    ].filter(x => x !== null).join("\n");
+
+    window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`, "_blank", "noopener");
+  });
+
+  document.querySelectorAll("[data-wa-direct]").forEach(a => {
+    a.addEventListener("click", ev => {
+      if (cart.size) return; // com itens, leva ao formulário
+      ev.preventDefault();
+      window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Olá, Forno da Vila! Gostaria de fazer uma encomenda.")}`, "_blank", "noopener");
+    });
+  });
+
+  /* ---------- Extras visuais ---------- */
+  let tt;
+  function toast(m){ const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(tt); tt = setTimeout(() => t.classList.remove("show"), 1800); }
+
+  const header = $("header");
+  addEventListener("scroll", () => header.classList.toggle("scrolled", scrollY > 8), {passive:true});
+
+  const io = "IntersectionObserver" in window ? new IntersectionObserver(es => es.forEach(x => {
+    if (x.isIntersecting) { x.target.classList.add("in"); io.unobserve(x.target); }
+  }), {threshold:.15}) : null;
+  document.querySelectorAll(".reveal").forEach((el, i) => {
+    el.style.transitionDelay = (i % 4) * 80 + "ms";
+    io ? io.observe(el) : el.classList.add("in");
+  });
+
+  $("#year").textContent = new Date().getFullYear();
+  renderGrid(); renderCart(); renderHours(); updateStatus();
+  setInterval(updateStatus, 60000);
+})();
+</script>
+</body>
+</html>

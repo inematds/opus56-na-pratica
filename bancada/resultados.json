@@ -1,0 +1,830 @@
+{
+ "linhas": [
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 6.25,
+   "nota_min": 6.0,
+   "nota_max": 6.75,
+   "segundos_mediana": 550.1,
+   "tokens_mediana": 57934,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 8.83,
+   "nota_min": 8.25,
+   "nota_max": 9.5,
+   "segundos_mediana": 338.0,
+   "tokens_mediana": 41052,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 7.08,
+   "nota_min": 5.25,
+   "nota_max": 8.5,
+   "segundos_mediana": 448.1,
+   "tokens_mediana": 48289,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 5.92,
+   "nota_min": 1.25,
+   "nota_max": 9.0,
+   "segundos_mediana": 316.5,
+   "tokens_mediana": 38712,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 5.0,
+   "nota_min": 4.0,
+   "nota_max": 6.75,
+   "segundos_mediana": 273.6,
+   "tokens_mediana": 30355,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 6.75,
+   "nota_min": 5.75,
+   "nota_max": 7.5,
+   "segundos_mediana": 183.9,
+   "tokens_mediana": 23792,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 8.83,
+   "nota_min": 8.5,
+   "nota_max": 9.0,
+   "segundos_mediana": 152.0,
+   "tokens_mediana": 16419,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 8.0,
+   "nota_min": 6.25,
+   "nota_max": 9.0,
+   "segundos_mediana": 117.6,
+   "tokens_mediana": 14826,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 7.25,
+   "nota_min": 7.0,
+   "nota_max": 7.5,
+   "segundos_mediana": 208.7,
+   "tokens_mediana": 26196,
+   "com_erro_js": 0,
+   "estoura_no_celular": 3
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 8.92,
+   "nota_min": 8.75,
+   "nota_max": 9.25,
+   "segundos_mediana": 153.3,
+   "tokens_mediana": 19318,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": 5.75,
+   "nota_min": 5.0,
+   "nota_max": 6.25,
+   "segundos_mediana": 153.6,
+   "tokens_mediana": 18904,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": 7.33,
+   "nota_min": 6.25,
+   "nota_max": 8.0,
+   "segundos_mediana": 107.9,
+   "tokens_mediana": 14413,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "n": 3,
+   "nota_media": null,
+   "nota_min": null,
+   "nota_max": null,
+   "segundos_mediana": 5.6,
+   "tokens_mediana": 246,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "n": 3,
+   "nota_media": null,
+   "nota_min": null,
+   "nota_max": null,
+   "segundos_mediana": 3.5,
+   "tokens_mediana": 205,
+   "com_erro_js": 0,
+   "estoura_no_celular": 0
+  }
+ ],
+ "paginas": [
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 511.1,
+   "tokens_saida": 54783,
+   "notas": [
+    6.0,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 550.1,
+   "tokens_saida": 57934,
+   "notas": [
+    5.5,
+    6.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 599.4,
+   "tokens_saida": 64408,
+   "notas": [
+    5.5,
+    6.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 338.0,
+   "tokens_saida": 41052,
+   "notas": [
+    8.5,
+    8.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 389.5,
+   "tokens_saida": 48869,
+   "notas": [
+    9.5,
+    9.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 334.2,
+   "tokens_saida": 40966,
+   "notas": [
+    8.5,
+    9.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 588.0,
+   "tokens_saida": 64854,
+   "notas": [
+    5.0,
+    5.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 432.5,
+   "tokens_saida": 45777,
+   "notas": [
+    7.0,
+    8.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 448.1,
+   "tokens_saida": 48289,
+   "notas": [
+    9.0,
+    8.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 276.7,
+   "tokens_saida": 34612,
+   "notas": [
+    9.0,
+    9.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 373.2,
+   "tokens_saida": 47395,
+   "notas": [
+    1.5,
+    1.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 316.5,
+   "tokens_saida": 38712,
+   "notas": [
+    7.5,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 237.8,
+   "tokens_saida": 25796,
+   "notas": [
+    3.5,
+    4.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 273.6,
+   "tokens_saida": 30355,
+   "notas": [
+    4.5,
+    4.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 333.6,
+   "tokens_saida": 35740,
+   "notas": [
+    6.5,
+    7.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 205.7,
+   "tokens_saida": 25755,
+   "notas": [
+    7.5,
+    6.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 170.6,
+   "tokens_saida": 21102,
+   "notas": [
+    7.5,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "cena",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 183.9,
+   "tokens_saida": 23792,
+   "notas": [
+    6.0,
+    5.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 152.0,
+   "tokens_saida": 17054,
+   "notas": [
+    8.5,
+    8.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 153.7,
+   "tokens_saida": 16419,
+   "notas": [
+    9.5,
+    8.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 142.5,
+   "tokens_saida": 16387,
+   "notas": [
+    8.5,
+    9.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 116.2,
+   "tokens_saida": 14283,
+   "notas": [
+    6.0,
+    6.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 117.6,
+   "tokens_saida": 14826,
+   "notas": [
+    8.0,
+    9.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "direcao",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 129.7,
+   "tokens_saida": 16374,
+   "notas": [
+    9.0,
+    9.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 208.7,
+   "tokens_saida": 26196,
+   "notas": [
+    7.5,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": true
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 199.2,
+   "tokens_saida": 24381,
+   "notas": [
+    7.0,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": true
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 214.2,
+   "tokens_saida": 26306,
+   "notas": [
+    7.0,
+    7.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": true
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 141.0,
+   "tokens_saida": 17851,
+   "notas": [
+    9.5,
+    9.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 157.9,
+   "tokens_saida": 20834,
+   "notas": [
+    8.5,
+    9.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "frase",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 153.3,
+   "tokens_saida": 19318,
+   "notas": [
+    9.5,
+    8.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 156.9,
+   "tokens_saida": 18964,
+   "notas": [
+    6.5,
+    5.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 153.6,
+   "tokens_saida": 18904,
+   "notas": [
+    6.0,
+    6.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 126.9,
+   "tokens_saida": 15632,
+   "notas": [
+    5.0,
+    5.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 91.5,
+   "tokens_saida": 12313,
+   "notas": [
+    8.0,
+    8.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 107.9,
+   "tokens_saida": 14413,
+   "notas": [
+    5.5,
+    7.0
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "site",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 119.7,
+   "tokens_saida": 16014,
+   "notas": [
+    8.0,
+    7.5
+   ],
+   "erros": [],
+   "pedidos_de_fora": 0,
+   "estoura_no_celular": false
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 5.6,
+   "tokens_saida": 246,
+   "notas": [],
+   "resposta": "Olá! 🥖\n\nAqui é da **Forno da Vila**, com um aviso importante:\n\nA partir de **segunda-feira**, nosso **pão de fermentação natural** passa a ser feito **somente por encomenda**.\n\n📅 Para garantir o seu, faça o pedido **até as 18h do dia anterior**.\nExemplo: para retirar na terça, encomende até segunda às 18h.\n\nAssim conseguimos respeitar o tempo da fermentação e entregar o pão sempre fresquinho, do jeito que você gosta. 😊\n\n📲 É só responder esta mensagem com a quantidade e o dia da retirada.\n\nObrigado pela preferência!\n**Forno da Vila** 🧡"
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 6.0,
+   "tokens_saida": 308,
+   "notas": [],
+   "resposta": "Bom dia! 🥖\n\nAqui é da *Forno da Vila*, com um aviso importante para você:\n\nA partir desta *segunda-feira*, o nosso *pão de fermentação natural* passa a ser feito *somente por encomenda*. 🙌\n\n📌 *Como encomendar:*\nFaça seu pedido até as *18h do dia anterior* aqui pelo WhatsApp ou direto no balcão.\n\nPor exemplo: para retirar na terça, é só pedir até segunda às 18h.\n\nEssa mudança garante que cada pão tenha o tempo de fermentação que ele merece e chegue fresquinho até você, sem desperdício. 💛\n\nOs demais pães e produtos continuam disponíveis normalmente na vitrine.\n\nQualquer dúvida, é só chamar por aqui!\n\nObrigado pela preferência,\n*Equipe Forno da Vila* 🍞"
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-5",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 5.3,
+   "tokens_saida": 196,
+   "notas": [],
+   "resposta": "Olá! 🥖\n\nA partir desta segunda-feira, o nosso pão de fermentação natural passa a ser feito **somente por encomenda**.\n\nPara garantir o seu, é só fazer o pedido **até as 18h do dia anterior**, por aqui mesmo no WhatsApp ou direto no balcão.\n\nAssim conseguimos dar ao pão o tempo de fermentação que ele merece e garantir que ninguém fique sem. 😊\n\nQualquer dúvida, estamos à disposição!\n\nUm abraço,\n**Forno da Vila** 🧡"
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 1,
+   "esforco": "medium",
+   "segundos": 3.7,
+   "tokens_saida": 217,
+   "notas": [],
+   "resposta": "Olá! Aqui é da Forno da Vila 🍞\n\nA partir de segunda-feira, nosso pão de fermentação natural será feito *somente por encomenda*.\n\nPara garantir o seu, é só pedir *até as 18h do dia anterior* à retirada. Por exemplo: para retirar na quarta, encomende até terça, às 18h.\n\nAs encomendas podem ser feitas por aqui mesmo, respondendo a esta mensagem com a quantidade e o dia da retirada.\n\nOs outros pães continuam à venda normalmente no balcão.\n\nObrigado pela preferência e até breve!\n*Forno da Vila*"
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 2,
+   "esforco": "medium",
+   "segundos": 3.5,
+   "tokens_saida": 195,
+   "notas": [],
+   "resposta": "Olá! Aqui é da padaria Forno da Vila. 🍞\n\nA partir de segunda-feira, o nosso pão de fermentação natural será feito *somente por encomenda*.\n\nPara garantir o seu, é só pedir *até as 18h do dia anterior*. Por exemplo: para retirar na quarta, encomende até terça, às 18h.\n\nAs encomendas podem ser feitas respondendo a esta mensagem. Os outros pães continuam à venda normalmente no balcão.\n\nObrigado pela compreensão e até breve!\n*Forno da Vila*"
+  },
+  {
+   "tarefa": "texto",
+   "jeito": "seco",
+   "modelo": "claude-opus-5-6",
+   "rodada": 3,
+   "esforco": "medium",
+   "segundos": 3.3,
+   "tokens_saida": 205,
+   "notas": [],
+   "resposta": "Olá! Aqui é da padaria Forno da Vila. 🍞\n\nA partir de segunda-feira, nosso pão de fermentação natural será feito *somente por encomenda*.\n\nPara garantir o seu, é só pedir *até as 18h do dia anterior*. Por exemplo: para retirar na quarta, encomende até as 18h de terça.\n\nPara encomendar, basta responder a esta mensagem com a quantidade e o dia da retirada.\n\nOs outros produtos continuam à venda normalmente no balcão.\n\nObrigado pelo carinho de sempre!\n*Forno da Vila*"
+  }
+ ]
+}

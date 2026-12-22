@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forno da Vila | Pão de fermentação natural a partir das 6h</title>
+<meta name="description" content="Padaria de bairro com pão de fermentação natural. Abre às 6h e aceita encomenda pelo WhatsApp.">
+<meta name="theme-color" content="#1d3160">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d3160'/%3E%3Cellipse cx='16' cy='17' rx='12' ry='8' fill='%23ffc94d'/%3E%3Cpath d='M10 13l3 7M16 12l3 8M22 13l2 5' stroke='%231d3160' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root {
+  --noite: #1d3160;
+  --noite-2: #2a4380;
+  --tinta: #18264a;
+  --suave: #4c5a7d;
+  --manha: #eaf1f8;
+  --papel: #ffffff;
+  --linha: #c5d2e4;
+  --manteiga: #ffc94d;
+  --manteiga-2: #ffd97f;
+  --casca: #a9561f;
+  --erro: #a3261b;
+  --titulo: ui-rounded, "SF Pro Rounded", "Arial Rounded MT Bold", "Nunito", "Quicksand", "Varela Round", "Trebuchet MS", system-ui, sans-serif;
+  --texto: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--manha);
+  color: var(--tinta);
+  font: 400 1.0625rem/1.6 var(--texto);
+}
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; padding: 0; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+h2 { font-size: clamp(1.8rem, 1.3rem + 2vw, 2.7rem); letter-spacing: -.02em; }
+h3 { font-size: 1.2rem; line-height: 1.25; }
+.miolo { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+:focus-visible { outline: 3px solid var(--casca); outline-offset: 3px; border-radius: 6px; }
+.abertura :focus-visible, .fim :focus-visible { outline-color: var(--manteiga); }
+
+.botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 52px; padding: .7rem 1.5rem;
+  border: 0; border-radius: 14px;
+  background: var(--manteiga); color: var(--tinta);
+  font: 700 1.0625rem/1.2 var(--texto);
+  text-decoration: none; cursor: pointer;
+  transition: background .15s, transform .15s;
+}
+.botao:hover { background: var(--manteiga-2); }
+.botao:active { transform: translateY(2px); }
+
+/* Abertura: a rua antes de clarear */
+.abertura { background: var(--noite); color: #fff; overflow: hidden; }
+.topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1.25rem; }
+.marca { font: 800 1.3rem/1.1 var(--titulo); color: #fff; text-decoration: none; }
+.topo nav { display: flex; gap: 1.5rem; }
+.topo nav a { color: #fff; text-decoration: none; padding: .6rem 0; }
+.topo nav a:hover { text-decoration: underline; text-underline-offset: .3em; }
+.cena { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 2.5rem; align-items: end; }
+.chamada { align-self: center; padding-block: 2.5rem 4rem; }
+.chamada h1 { font-size: clamp(2.35rem, 1.3rem + 3.7vw, 4.2rem); line-height: 1.03; letter-spacing: -.03em; }
+.chamada p { margin: 1.4rem 0 2rem; max-width: 30em; font-size: 1.15rem; color: #dbe5f8; }
+.fachada { display: block; width: 100%; height: auto; }
+.calcada { height: 26px; background: #14234a; }
+.fumaca path { animation: sobe 6s ease-in-out infinite; }
+.fumaca path:nth-child(2) { animation-delay: -3s; }
+@keyframes sobe {
+  0% { opacity: 0; transform: translateY(14px); }
+  45% { opacity: .55; }
+  100% { opacity: 0; transform: translateY(-22px); }
+}
+
+/* Fermentação */
+.massa { padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.massa .intro { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem 3.5rem; align-items: start; }
+.massa .intro p { max-width: 34em; }
+.etapas { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 3.25rem; }
+.etapas li { position: relative; padding: 2rem 1.75rem 0 0; border-top: 4px solid var(--noite-2); }
+.etapas li::before {
+  content: ""; position: absolute; top: -14px; left: 0;
+  width: 24px; height: 24px; border-radius: 50%;
+  background: var(--manha); border: 4px solid var(--noite-2);
+}
+.etapas li:last-child { border-color: var(--manteiga); }
+.etapas li:last-child::before { background: var(--manteiga); }
+.etapas p { margin-top: .4rem; color: var(--suave); font-size: 1rem; }
+
+/* Encomenda */
+.encomenda { background: var(--papel); padding-block: clamp(3.5rem, 8vw, 6.5rem); }
+.encomenda .sub { margin-top: .9rem; max-width: 38em; color: var(--suave); }
+.pedido { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3.5rem; align-items: start; margin-top: 2.5rem; }
+.paes { list-style: none; }
+.paes li {
+  display: grid; grid-template-columns: 104px minmax(0, 1fr) auto; gap: 1.25rem; align-items: center;
+  padding-block: 1.1rem; border-bottom: 1px solid var(--linha);
+}
+.paes li:first-child { border-top: 1px solid var(--linha); }
+.paes svg { width: 104px; height: 70px; display: block; }
+.paes p { color: var(--suave); font-size: .98rem; line-height: 1.45; margin-top: .15rem; }
+.qtd { display: flex; align-items: center; }
+.qtd button {
+  width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--noite-2);
+  background: transparent; color: var(--noite-2);
+  font: 700 1.3rem/1 var(--texto); cursor: pointer;
+}
+.qtd button:hover:not(:disabled) { background: var(--manha); }
+.qtd button:disabled { border-color: var(--linha); color: #8a97b3; cursor: default; }
+.qtd output { min-width: 2.6rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.bilhete { position: sticky; top: 1.5rem; background: var(--manha); border-radius: 20px; padding: 1.6rem; }
+.campos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1.1rem; }
+.campo { display: grid; gap: .3rem; min-width: 0; }
+.campo.todo { grid-column: 1 / -1; }
+.campo label { font-weight: 650; font-size: .95rem; }
+.campo input, .campo textarea {
+  width: 100%; min-width: 0; min-height: 48px; padding: .6rem .75rem;
+  border: 1.5px solid #7787a8; border-radius: 10px;
+  background: #fff; color: var(--tinta); font: inherit;
+}
+.campo textarea { resize: vertical; }
+.previa { margin-top: 1.25rem; }
+.previa strong { font-size: .95rem; }
+.previa p {
+  margin-top: .4rem; padding: .9rem 1rem; background: #fff; border-radius: 4px 14px 14px 14px;
+  white-space: pre-line; overflow-wrap: anywhere; font-size: .98rem; line-height: 1.5;
+}
+.bilhete .botao { width: 100%; margin-top: 1.1rem; }
+.aviso { color: var(--erro); font-weight: 650; }
+.aviso:not(:empty) { margin-top: 1rem; }
+.nota { margin-top: .8rem; font-size: .92rem; line-height: 1.45; color: var(--suave); }
+
+/* Em casa */
+.casa { padding-block: clamp(3.5rem, 8vw, 6.5rem); display: grid; grid-template-columns: 1fr 1.6fr; gap: 2rem 3.5rem; }
+.casa dl { display: grid; gap: 1.5rem; }
+.casa dt { font: 800 1.2rem/1.25 var(--titulo); }
+.casa dd { margin-top: .25rem; color: var(--suave); max-width: 38em; }
+
+.fim { background: var(--noite); color: #fff; padding-block: 3.5rem; }
+.fim .miolo { display: flex; flex-wrap: wrap; gap: 1.75rem 3rem; align-items: center; justify-content: space-between; }
+.fim h2 { font-size: clamp(1.7rem, 1.3rem + 1.6vw, 2.4rem); }
+.fim p { margin-top: .5rem; color: #dbe5f8; }
+
+@media (max-width: 860px) {
+  .cena { grid-template-columns: 1fr; gap: 0; }
+  .chamada { padding-block: 1.75rem 1.5rem; }
+  .fachada { max-width: 520px; margin-inline: auto; }
+  .massa .intro, .pedido, .casa { grid-template-columns: 1fr; }
+  .pedido { gap: 2.25rem; }
+  .bilhete { position: static; }
+  .etapas { grid-template-columns: 1fr; margin-top: 2.5rem; margin-left: 10px; }
+  .etapas li { border-top: 0; border-left: 4px solid var(--noite-2); padding: 0 0 1.9rem 1.75rem; }
+  .etapas li::before { top: 0; left: -14px; }
+  .etapas li:last-child { padding-bottom: 0; }
+}
+@media (max-width: 520px) {
+  .topo nav a:first-child { display: none; }
+  .paes li { grid-template-columns: 76px minmax(0, 1fr); gap: .5rem 1rem; }
+  .paes svg { width: 76px; height: 52px; }
+  .qtd { grid-column: 2; }
+  .bilhete { margin-inline: -.5rem; padding: 1.25rem; }
+  .chamada .botao, .fim .botao { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .fumaca path { animation: none; opacity: .4; }
+  .botao { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- Desenhos dos pães -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="p-redondo" viewBox="0 0 120 80">
+    <path d="M8 56C8 28 32 12 60 12s52 16 52 44c0 10-8 14-18 14H26C16 70 8 66 8 56z" fill="#b9682b"/>
+    <path d="M24 44c8-17 24-24 40-23 15 1 26 8 32 19-14-8-26-10-38-8-13 1-24 5-34 12z" fill="#f3cf93"/>
+    <path d="M30 60c14-5 42-6 60-1" stroke="#8a4616" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="p-integral" viewBox="0 0 120 80">
+    <path d="M6 50c0-20 24-31 54-31s54 11 54 31c0 13-12 19-24 19H30C18 69 6 63 6 50z" fill="#7d4320"/>
+    <path d="M34 28l10 27M54 24l10 31M75 25l9 27" stroke="#dca767" stroke-width="6" stroke-linecap="round"/>
+    <path d="M20 48l3 2M26 58l3-2M47 62l4 1M72 63l3-2M96 44l3 2M94 57l4-1" stroke="#f3d9a8" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="p-baguete" viewBox="0 0 120 80">
+    <g transform="rotate(-20 60 40)">
+      <rect x="-1" y="27" width="122" height="26" rx="13" fill="#c97a33"/>
+      <path d="M14 45l15-11M36 46l15-12M58 46l15-12M80 46l15-12" stroke="#f6d79f" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </symbol>
+  <symbol id="p-forma" viewBox="0 0 120 80">
+    <path d="M36 14h58c13 0 19 8 19 16 0 6-3 9-6 11v28H36z" fill="#a9561f"/>
+    <path d="M25 14h24c13 0 19 8 19 16 0 6-3 9-6 11v28H12V41c-3-2-6-5-6-11 0-8 6-16 19-16z" fill="#c97a33"/>
+    <path d="M26 20h22c9 0 14 5 14 10 0 5-3 7-6 8v25H18V38c-3-1-6-3-6-8 0-5 5-10 14-10z" fill="#fae3b8"/>
+    <path d="M28 33h3M42 29h3M36 43h4M26 52h3M46 51h3" stroke="#e3b877" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="p-focaccia" viewBox="0 0 120 80">
+    <path d="M10 42L34 16h70l8 24v14c0 5-3 8-8 8H18c-5 0-8-3-8-8z" fill="#b9682b"/>
+    <path d="M10 42L34 16h70l8 24c-20 6-80 7-102 2z" fill="#f0bf6a"/>
+    <g fill="#cf8a3a"><ellipse cx="42" cy="25" rx="6" ry="3"/><ellipse cx="66" cy="24" rx="6" ry="3"/><ellipse cx="90" cy="25" rx="6" ry="3"/><ellipse cx="32" cy="36" rx="7" ry="3"/><ellipse cx="60" cy="36" rx="7" ry="3"/><ellipse cx="88" cy="36" rx="7" ry="3"/></g>
+    <path d="M50 29l7 3M76 31l6-4M44 40l5-3M72 37l5 3" stroke="#4d6b34" stroke-width="3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="abertura">
+  <div class="miolo topo">
+    <a class="marca" href="#inicio">Forno da Vila</a>
+    <nav aria-label="Principal">
+      <a href="#fermentacao">Fermentação</a>
+      <a href="#encomenda">Encomendar</a>
+    </nav>
+  </div>
+  <div class="miolo cena" id="inicio">
+    <div class="chamada">
+      <h1>Pão de fermentação natural a partir das 6h</h1>
+      <p>O Forno da Vila é a padaria do bairro que abre cedo. Passe de manhã para buscar o seu pão ou deixe encomendado pelo WhatsApp.</p>
+      <a class="botao" href="#encomenda">Montar encomenda</a>
+    </div>
+
+    <svg class="fachada" viewBox="0 0 600 480" role="img" aria-label="Fachada do Forno da Vila ainda no escuro, com a vitrine acesa e o relógio marcando seis horas">
+      <g fill="#dbe5f8"><circle cx="40" cy="60" r="2.5"/><circle cx="210" cy="34" r="2"/><circle cx="330" cy="62" r="2.5"/><circle cx="565" cy="96" r="2.5"/><circle cx="300" cy="14" r="2"/></g>
+      <path d="M548 24a24 24 0 1 0 18 38 20 20 0 0 1-18-38z" fill="#dbe5f8"/>
+      <g class="fumaca" fill="none" stroke="#dbe5f8" stroke-width="7" stroke-linecap="round">
+        <path d="M126 62c-12-12 12-20 0-34"/>
+        <path d="M144 58c-12-12 12-20 0-34"/>
+      </g>
+      <!-- casas vizinhas -->
+      <path d="M0 480V250l40-34 40 34v230zM520 480V230h80v250z" fill="#2a4380"/>
+      <path d="M18 280h24v32H18zM556 268h24v34h-24z" fill="#1d3160"/>
+      <!-- prédio -->
+      <path d="M112 74h46v50h-46z" fill="#7d4320"/>
+      <path d="M106 70h58v12h-58z" fill="#a9561f"/>
+      <path d="M66 118h468v362H66z" fill="#dfe9f5"/>
+      <path d="M54 106h492v18H54z" fill="#fff"/>
+      <path d="M66 424h468v56H66z" fill="#5f7fb8"/>
+      <text x="96" y="180" fill="#1d3160" font-size="41" font-weight="800" textLength="316" lengthAdjust="spacingAndGlyphs" style="font-family:var(--titulo)">Forno da Vila</text>
+      <circle cx="476" cy="166" r="30" fill="#fff" stroke="#1d3160" stroke-width="6"/>
+      <path d="M476 166v-19" stroke="#1d3160" stroke-width="4" stroke-linecap="round"/>
+      <path d="M476 166v12" stroke="#a9561f" stroke-width="6" stroke-linecap="round"/>
+      <!-- vitrine -->
+      <path d="M92 230h264v186H92z" fill="#1d3160"/>
+      <path d="M102 230h244v176H102z" fill="#ffc94d"/>
+      <path d="M102 230h244v96H102z" fill="#ffd97f"/>
+      <path d="M102 334h244v7H102zM102 399h244v7H102z" fill="#7d4320"/>
+      <use href="#p-redondo" x="108" y="284" width="82" height="55"/>
+      <use href="#p-forma" x="190" y="283" width="78" height="55"/>
+      <use href="#p-redondo" x="264" y="284" width="82" height="55"/>
+      <use href="#p-integral" x="108" y="350" width="82" height="54"/>
+      <use href="#p-focaccia" x="188" y="354" width="80" height="54"/>
+      <use href="#p-integral" x="264" y="350" width="82" height="54"/>
+      <!-- porta -->
+      <path d="M388 230h112v250H388z" fill="#1d3160"/>
+      <path d="M400 230h88v178h-88z" fill="#ffd97f"/>
+      <path d="M400 420h88v48h-88z" fill="#2a4380"/>
+      <path d="M476 372v38" stroke="#1d3160" stroke-width="6" stroke-linecap="round"/>
+      <path d="M444 262v34" stroke="#1d3160" stroke-width="2"/>
+      <rect x="412" y="296" width="64" height="32" rx="7" fill="#a9561f"/>
+      <text x="444" y="318" text-anchor="middle" fill="#fff" font-size="17" font-weight="700" style="font-family:var(--texto)">Aberto</text>
+      <!-- toldo -->
+      <path d="M80 212h440v34H80z" fill="#fff"/>
+      <path d="M80 212h40v40a20 20 0 0 1-40 0zM160 212h40v40a20 20 0 0 1-40 0zM240 212h40v40a20 20 0 0 1-40 0zM320 212h40v40a20 20 0 0 1-40 0zM400 212h40v40a20 20 0 0 1-40 0zM480 212h40v40a20 20 0 0 1-40 0z" fill="#a9561f"/>
+      <path d="M120 212h40v40a20 20 0 0 1-40 0zM200 212h40v40a20 20 0 0 1-40 0zM280 212h40v40a20 20 0 0 1-40 0zM360 212h40v40a20 20 0 0 1-40 0zM440 212h40v40a20 20 0 0 1-40 0z" fill="#fff"/>
+    </svg>
+  </div>
+  <div class="calcada"></div>
+</header>
+
+<main>
+  <section class="massa" id="fermentacao" aria-labelledby="t-massa">
+    <div class="miolo">
+      <div class="intro">
+        <h2 id="t-massa">A massa trabalha enquanto a vila dorme</h2>
+        <p>Fermento natural é farinha, água e tempo: uma cultura viva, alimentada com frequência, que faz o pão crescer devagar. Dessa espera vêm a casca firme, o miolo úmido e a acidez leve no sabor.</p>
+      </div>
+      <ol class="etapas">
+        <li><h3>Alimentar o fermento</h3><p>Ele recebe farinha e água frescas até ficar ativo e cheio de bolhas.</p></li>
+        <li><h3>Misturar e dobrar</h3><p>A massa ganha força com dobras e descanso, sem pressa.</p></li>
+        <li><h3>Deixar crescer</h3><p>A fermentação lenta desenvolve o sabor e abre o miolo.</p></li>
+        <li><h3>Assar e abrir às 6h</h3><p>O corte na massa abre no calor do forno, e a porta abre para a rua.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="encomenda" id="encomenda" aria-labelledby="t-encomenda">
+    <div class="miolo">
+      <h2 id="t-encomenda">Monte sua encomenda</h2>
+      <p class="sub">Escolha os pães e diga quando quer buscar. A mensagem fica pronta para você enviar pelo WhatsApp.</p>
+      <noscript><p class="sub">Para montar a lista aqui, ative o JavaScript. Você também pode <a href="https://wa.me/">abrir o WhatsApp</a> e escrever o seu pedido.</p></noscript>
+
+      <form class="pedido" id="form" novalidate>
+        <ul class="paes" id="paes"></ul>
+        <div class="bilhete">
+          <h3>Retirada</h3>
+          <div class="campos">
+            <div class="campo todo"><label for="nome">Seu nome</label><input id="nome" autocomplete="name" maxlength="60" required aria-describedby="aviso"></div>
+            <div class="campo"><label for="dia">Dia</label><input id="dia" type="date" required aria-describedby="aviso"></div>
+            <div class="campo"><label for="hora">Hora</label><input id="hora" type="time" min="06:00" value="06:00" required aria-describedby="aviso"></div>
+            <div class="campo todo"><label for="obs">Observação (opcional)</label><textarea id="obs" rows="2" maxlength="300"></textarea></div>
+          </div>
+          <div class="previa"><strong>Sua mensagem</strong><p id="previa"></p></div>
+          <p class="aviso" id="aviso" role="alert"></p>
+          <button class="botao" type="submit">Enviar pelo WhatsApp</button>
+          <p class="nota">A encomenda vale depois que a padaria confirmar disponibilidade e valor na conversa.</p>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="miolo casa" aria-labelledby="t-casa">
+    <h2 id="t-casa">Para o pão durar em casa</h2>
+    <dl>
+      <div><dt>Nos primeiros dias</dt><dd>Guarde em saco de pano ou papel, com o lado cortado para baixo. A geladeira resseca o miolo.</dd></div>
+      <div><dt>Para a semana</dt><dd>Fatie, congele bem fechado e leve as fatias direto do congelador para a torradeira.</dd></div>
+      <div><dt>Quando a casca amolecer</dt><dd>Borrife um pouco de água e aqueça no forno por alguns minutos. Ela volta a ficar crocante.</dd></div>
+    </dl>
+  </section>
+</main>
+
+<footer class="fim">
+  <div class="miolo">
+    <div>
+      <h2>Forno da Vila, aberto a partir das 6h</h2>
+      <p id="endereco" hidden></p>
+    </div>
+    <a class="botao" href="#encomenda">Montar encomenda</a>
+  </div>
+</footer>
+
+<script>
+/* ===== EDITE AQUI OS DADOS DA PADARIA ===== */
+const PADARIA = {
+  // Só números, com 55 + DDD. Vazio: o WhatsApp abre e pede para escolher o contato.
+  whatsapp: "",
+  // Vazio: o endereço não aparece no rodapé.
+  endereco: "",
+  // desenho: redondo, integral, baguete, forma ou focaccia
+  paes: [
+    { nome: "Pão da casa", desenho: "redondo", texto: "Redondo, casca firme e miolo aberto." },
+    { nome: "Pão integral", desenho: "integral", texto: "Farinha integral, sabor mais intenso." },
+    { nome: "Baguete", desenho: "baguete", texto: "Comprida e crocante, boa para dividir." },
+    { nome: "Pão de forma", desenho: "forma", texto: "Macio, para sanduíche e torrada." },
+    { nome: "Focaccia", desenho: "focaccia", texto: "Baixinha, com azeite e alecrim." }
+  ]
+};
+/* ========================================== */
+
+const $ = id => document.getElementById(id);
+const MAXIMO = 20;
+const quantidades = PADARIA.paes.map(() => 0);
+
+PADARIA.paes.forEach((pao, i) => {
+  const li = document.createElement("li");
+  li.innerHTML = `
+    <svg aria-hidden="true"><use href="#p-${pao.desenho}"/></svg>
+    <div><h3></h3><p></p></div>
+    <div class="qtd" role="group">
+      <button type="button" data-passo="-1" disabled>−</button>
+      <output aria-live="polite">0</output>
+      <button type="button" data-passo="1">+</button>
+    </div>`;
+  li.querySelector("h3").textContent = pao.nome;
+  li.querySelector("p").textContent = pao.texto;
+  const [menos, mais] = li.querySelectorAll("button");
+  li.querySelector(".qtd").setAttribute("aria-label", "Quantidade de " + pao.nome);
+  menos.setAttribute("aria-label", "Tirar um: " + pao.nome);
+  mais.setAttribute("aria-label", "Adicionar um: " + pao.nome);
+  li.addEventListener("click", e => {
+    const botao = e.target.closest("button");
+    if (!botao) return;
+    quantidades[i] = Math.min(MAXIMO, Math.max(0, quantidades[i] + Number(botao.dataset.passo)));
+    li.querySelector("output").textContent = quantidades[i];
+    menos.disabled = quantidades[i] === 0;
+    mais.disabled = quantidades[i] === MAXIMO;
+    if (botao.disabled) (botao === menos ? mais : menos).focus();
+    atualizar();
+  });
+  $("paes").append(li);
+});
+
+// Retirada a partir de amanhã, na data local do visitante
+const amanha = new Date();
+amanha.setDate(amanha.getDate() + 1);
+const dois = n => String(n).padStart(2, "0");
+$("dia").min = $("dia").value =
+  `${amanha.getFullYear()}-${dois(amanha.getMonth() + 1)}-${dois(amanha.getDate())}`;
+
+function dataPorExtenso(valor) {
+  const [a, m, d] = valor.split("-").map(Number);
+  return new Date(a, m - 1, d).toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "2-digit" });
+}
+
+function mensagem() {
+  const itens = PADARIA.paes
+    .map((p, i) => quantidades[i] ? `${quantidades[i]} × ${p.nome}` : "")
+    .filter(Boolean);
+  const nome = $("nome").value.trim();
+  const obs = $("obs").value.trim();
+  const linhas = [
+    `Olá! ${nome ? `Aqui é ${nome}. ` : ""}Quero fazer uma encomenda:`,
+    itens.length ? itens.join("\n") : "(escolha os pães na lista)"
+  ];
+  if ($("dia").value && $("hora").value)
+    linhas.push(`Retirada: ${dataPorExtenso($("dia").value)}, às ${$("hora").value}`);
+  if (obs) linhas.push(`Observação: ${obs}`);
+  return linhas.join("\n");
+}
+
+function atualizar() {
+  $("previa").textContent = mensagem();
+  $("aviso").textContent = "";
+  document.querySelectorAll("[aria-invalid]").forEach(el => el.removeAttribute("aria-invalid"));
+}
+
+function recusar(texto, campo) {
+  $("aviso").textContent = texto;
+  if (campo.matches("input")) campo.setAttribute("aria-invalid", "true");
+  campo.focus();
+}
+
+$("form").addEventListener("input", atualizar);
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  atualizar();
+  if (!quantidades.some(Boolean))
+    return recusar("Escolha pelo menos um pão.", document.querySelector('[data-passo="1"]'));
+  if (!$("nome").value.trim()) return recusar("Escreva seu nome.", $("nome"));
+  if (!$("dia").value || $("dia").value < $("dia").min)
+    return recusar("Escolha um dia a partir de amanhã.", $("dia"));
+  if (!$("hora").value || $("hora").value < "06:00")
+    return recusar("Escolha um horário a partir das 6h.", $("hora"));
+  const numero = PADARIA.whatsapp.replace(/\D/g, "");
+  window.open(`https://wa.me/${numero}?text=${encodeURIComponent(mensagem())}`, "_blank", "noopener");
+});
+
+if (PADARIA.endereco) {
+  $("endereco").textContent = PADARIA.endereco;
+  $("endereco").hidden = false;
+}
+atualizar();
+</script>
+</body>
+</html>

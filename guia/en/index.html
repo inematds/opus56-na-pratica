@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Opus 5.6 in practice — switching Claude versions helps, changing the prompt helps more</title>
+<meta name="description" content="We gave Opus 5.5 and 5.6 the same task in three different ways. See the pages side by side and learn how to write a prompt that gives clear direction.">
+<meta property="og:title" content="Switching Claude versions helps. Changing the prompt helps more.">
+<meta property="og:description" content="One task, three prompts, two versions, 36 pages side by side. Free on inema.club.">
+<meta property="og:image" content="https://inematds.github.io/opus56-na-pratica/guia/assets/banner-en.jpg">
+<link rel="alternate" hreflang="pt-BR" href="https://inematds.github.io/opus56-na-pratica/guia/">
+<link rel="alternate" hreflang="en" href="https://inematds.github.io/opus56-na-pratica/guia/en/">
+<link rel="alternate" hreflang="es" href="https://inematds.github.io/opus56-na-pratica/guia/es/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0c0c10; --bg2:#14141b; --card:#16161e; --line:#272730; --dash:#4b4b5a;
+    --txt:#e9e9ee; --mut:#9a9aa6;
+    --fill:#FACC15; --tinta:#1a1206; --amb-t:#FACC15; --amb:#FACC15;
+    --link:#FACC15; --foco:#FACC15; --dica:#16161e; --dica-b:#FACC15;
+    --sky:#38bdf8; --pro:#cbd5e1; --azul:#3B9EFF;
+    --bad:#F0918A; --badbg:#2a1214; --ok:#7CE0C6;
+    color-scheme:dark;
+  }
+  body.light{
+    --bg:#f6f7f9; --bg2:#eceef2; --card:#ffffff; --line:#e1e3ea; --dash:#b4b7c4;
+    --txt:#1a1a22; --mut:#5b5b68;
+    --amb-t:#1a1a22; --amb:#a16207; --link:#854d0e; --foco:#1a1a22;
+    --dica:#FEF9C3; --dica-b:#EAB308;
+    --sky:#0369a1; --pro:#b45309; --azul:#0b63c4;
+    --bad:#A83426; --badbg:#fdecea; --ok:#0E6B55;
+    color-scheme:light;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  @media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+  body{margin:0;background:var(--bg);color:var(--txt);font:400 17px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  h1,h2,h3{font-family:Sora,system-ui,sans-serif;margin:0;line-height:1.12;letter-spacing:-.02em}
+  p{margin:0}
+  a{color:var(--link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+  body.light a{text-decoration-color:#FACC15;text-decoration-thickness:3px}
+  :focus-visible{outline:2px solid var(--foco);outline-offset:3px;border-radius:4px}
+  svg{flex:none}
+  code,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+  .col{max-width:760px}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  /* barra do topo */
+  .topo{border-bottom:1px solid var(--line)}
+  .topo .wrap{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+  .topo a{text-decoration:none;font:600 .875rem Sora,sans-serif}
+  .marca{display:inline-flex;align-items:center;gap:7px}
+  .marca .logo{color:var(--amb-t)}
+  .marca .inema{color:var(--sky)} .marca .pro{color:var(--pro)} .marca .sep{color:var(--mut);opacity:.6}
+  .menu{display:flex;gap:4px 18px;flex-wrap:wrap}
+  .menu a{color:var(--mut)} .menu a:hover{color:var(--txt)}
+  .lang{display:inline-flex;gap:2px}
+  .lang a{color:var(--mut);padding:.35em .55em;border-radius:6px}
+  .lang a.on{color:var(--txt);background:var(--bg2)}
+
+  /* TOPO */
+  .hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);grid-template-areas:"top f2" "bot f1";column-gap:44px;row-gap:26px;align-items:start;padding-top:40px;padding-bottom:56px}
+  .h-top{grid-area:top}.h-bot{grid-area:bot;align-self:start}
+  .marcao{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin-bottom:16px}
+  .marcao .nm{font:800 clamp(2rem,4.4vw,2.9rem)/1 Sora,sans-serif;letter-spacing:-.01em;text-transform:uppercase;color:var(--azul)}
+  .marcao .esp{font:800 clamp(.95rem,1.7vw,1.15rem)/1.25 Sora,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--amb-t)}
+  body.light .marcao .esp{background:linear-gradient(transparent 55%,#FACC15 55%);padding:0 .2em}
+  .manchete{display:block;font-size:clamp(1.7rem,3.6vw,2.5rem);font-weight:800;line-height:1.08;letter-spacing:-.03em}
+  .manchete .l{display:block;text-wrap:balance}
+  .manchete em{font-style:normal;color:var(--amb-t)}
+  body.light .manchete em{background:linear-gradient(transparent 62%,#FACC15 62%)}
+  .lead{font-size:clamp(1.05rem,1.45vw,1.18rem);line-height:1.55;margin-top:18px;max-width:34em}
+  .cta{display:flex;flex-wrap:wrap;gap:12px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:50px;padding:.7em 1.3em;border-radius:10px;border:1px solid var(--fill);background:var(--fill);color:var(--tinta);font:800 1rem Sora,sans-serif;text-decoration:none;cursor:pointer}
+  body.light a.btn{text-decoration:none}
+  .btn svg{width:18px;height:18px}
+  .btn.ghost{background:transparent;color:var(--txt);border-color:var(--line);font-weight:600}
+  .btn:hover{filter:brightness(1.07)} .btn.ghost:hover{border-color:var(--mut);filter:none}
+  .fatos{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:8px;font-size:.97rem}
+  .fatos li{display:flex;gap:10px;align-items:flex-start}
+  .fatos svg{width:18px;height:18px;margin-top:.22em}
+  .hero .f1,.hero .f2{margin:0;border-radius:16px;overflow:hidden;border:1px solid var(--line);box-shadow:0 20px 60px rgba(0,0,0,.35);align-self:start}
+  .hero .f2{grid-area:f2}.hero .f1{grid-area:f1}
+  .hero .f1 img,.hero .f2 img{display:block;width:100%;height:auto}
+  .hero .f1 img{aspect-ratio:16/9;object-fit:cover}
+
+  /* seções */
+  section{padding:68px 0;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.6rem,3.5vw,2.3rem);font-weight:800;text-wrap:balance}
+  .sub{color:var(--mut);margin-top:12px;max-width:40em}
+  .kicker{font:800 clamp(1.35rem,2.6vw,1.75rem)/1.1 Sora,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--amb-t);margin-bottom:14px;padding-bottom:12px;border-bottom:3px solid var(--fill);display:inline-block}
+  .frase{font-size:clamp(1.1rem,1.6vw,1.25rem);line-height:1.6}
+  .tres-j{margin:16px 0;padding-left:1.2em;display:grid;gap:8px;font-size:1.05rem}
+  .tres-j b{color:var(--amb-t)}
+  .mut{color:var(--mut);font-size:.97rem}
+  .analogia{margin-top:22px;background:var(--dica);border:1px solid var(--line);border-left:4px solid var(--dica-b);border-radius:10px;padding:14px 18px;max-width:52em}
+  .analogia b{font-family:Sora,sans-serif;font-weight:600}
+  .largo{margin:28px 0 0;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+  .largo img{display:block;width:100%;height:auto}
+  .largo.topo-sec{margin:0}
+  .risco{border:0;border-top:1px solid var(--line);margin:44px 0 40px}
+
+  /* o que é: as duas letras */
+  .gemeas{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px;max-width:640px}
+  .gemea{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center}
+  .gemea.f{border-color:var(--bad);background:var(--badbg)}
+  .gemea .letra{font:700 4.2rem/1.1 "JetBrains Mono",monospace}
+  .gemea .cod{font:700 1rem "JetBrains Mono",monospace;margin-top:6px}
+  .gemea .rot{font:600 .78rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+  .gemea.f .rot{color:var(--bad)}
+  .exemplo{display:inline-block;font:700 .72rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:var(--fill);color:var(--tinta);border-radius:999px;padding:.25em .7em;margin-left:.4em;vertical-align:middle}
+
+  /* públicos */
+  .publicos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:28px}
+  .pub{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .quem-img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;display:block}
+  .pub h3{font-size:1.15rem;font-weight:800;margin:16px 18px 8px}
+  .pub p{margin:0 18px;color:var(--mut);font-size:.97rem}
+  .pub .usa{margin:auto 18px 18px;padding-top:12px;color:var(--txt);font-size:.9rem}
+  .pub .usa b{color:var(--amb-t)}
+
+  /* passos */
+  .passos{margin-top:34px;display:grid;gap:16px;max-width:860px}
+  .passo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .passo header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+  .n{flex:none;width:46px;height:46px;border-radius:12px;background:var(--fill);color:var(--tinta);font:800 1.4rem/46px Sora,sans-serif;text-align:center}
+  .passo h3{font-size:clamp(1.2rem,2.2vw,1.45rem);font-weight:800}
+  .quem{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--line)}
+  .tag{display:inline-block;justify-self:start;margin-top:.15em;font:600 .75rem/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:.5em .65em;border-radius:6px;border:1px solid var(--dash);color:var(--txt);white-space:nowrap}
+  .tag.prog{background:var(--fill);border-color:var(--fill);color:var(--tinta)}
+  .tag.ia{background:var(--txt);border-color:var(--txt);color:var(--bg)}
+  .porque{border-top:1px solid var(--line);padding-top:12px;color:var(--mut);font-size:.97rem}
+  .porque span{font:600 .75rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--txt);margin-right:.6em}
+
+  /* as 3 respostas: faixa com animação à esquerda */
+  .jeitos-l{display:grid;gap:40px;margin-top:32px}
+  .jeito-l{display:grid;grid-template-columns:400px minmax(0,1fr);gap:32px;align-items:start;padding-bottom:40px;border-bottom:1px solid var(--line)}
+  .jl-txt{display:flex;flex-direction:column;gap:12px}
+  .jl-txt .num{font:600 .8rem Sora,sans-serif;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .jl-txt h3{font-size:1.5rem;font-weight:800}
+  .jl-txt .bom{font-weight:600}
+  .jl-txt .analogia{margin-top:4px}
+  .chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .chips li{font:600 .78rem Inter,sans-serif;padding:.35em .6em;border-radius:6px;border:1px solid var(--dash)}
+  .scan{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px 16px}
+  .scan .ctl{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;font:600 .78rem Sora,sans-serif;color:var(--mut)}
+  .scan .ctl button{background:transparent;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:.25em .7em;font:600 .78rem Sora,sans-serif;cursor:pointer}
+  .scan .lbl{font:600 .72rem Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:10px 0 6px}
+  .letras{display:flex;flex-wrap:wrap;gap:3px}
+  .lt{position:relative;display:flex;flex-direction:column;align-items:center;min-width:26px}
+  .lt .c{display:block;width:100%;text-align:center;font:700 1.35rem/1.6 "JetBrains Mono",monospace;border:1px solid var(--line);border-radius:6px;background:var(--card);transition:background .25s,border-color .25s,color .25s}
+  .lt .r{font:600 .62rem/1.2 Sora,sans-serif;color:var(--bad);margin-top:4px;min-height:1.6em;text-align:center;opacity:0;transition:opacity .25s;white-space:nowrap}
+  .lt.cur .c{border-color:var(--amb)}
+  .lt.ok .c{color:var(--txt)}
+  .lt.imp .c{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .lt.imp .r{opacity:1}
+  .lt.esp .c{border-color:var(--amb);border-style:dashed}
+  .lt.esp .r{opacity:1;color:var(--mut)}
+  .verdade{font:700 1.05rem "JetBrains Mono",monospace;min-height:1.6em;overflow-wrap:anywhere;opacity:0;transition:opacity .3s}
+  .veredito{margin-top:12px;border-radius:10px;padding:10px 12px;font:700 .95rem Sora,sans-serif;opacity:0;transition:opacity .3s;border:1px solid var(--line)}
+  .veredito.s{background:var(--badbg);border-color:var(--bad);color:var(--bad)}
+  .veredito.a{border-color:var(--amb);border-style:dashed}
+  .veredito.k{border-color:var(--ok);color:var(--ok)}
+  .scan.fim .verdade,.scan.fim .veredito{opacity:1}
+  .tabela-wrap{overflow-x:auto;margin-top:48px;border:1px solid var(--line);border-radius:14px}
+  .tabela{border-collapse:collapse;width:100%;min-width:620px;font-size:.95rem}
+  .tabela th,.tabela td{padding:12px 14px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
+  .tabela thead th{border-top:none;font:800 .95rem Sora,sans-serif;background:var(--bg2)}
+  .tabela tbody th{font-weight:600;white-space:nowrap}
+
+  /* questões */
+  .questao{margin-top:36px;padding-top:28px;border-top:1px dashed var(--line)}
+  .questao:first-of-type{border-top:none;padding-top:0}
+  .q-tit{display:flex;align-items:center;gap:14px;font-size:clamp(1.3rem,2.6vw,1.7rem);font-weight:800}
+  .q-tit span{flex:none;width:42px;height:42px;border-radius:12px;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.2rem}
+  .duas{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:24px}
+  .bloco{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;min-width:0}
+  .bloco h3{font-size:1.15rem;font-weight:800;margin-bottom:8px}
+  .bloco p + p{margin-top:12px}
+  .medido{border-left:3px solid var(--fill);padding-left:12px;font-weight:500}
+  .msgs{display:grid;gap:10px;margin-top:6px}
+  .msg{background:#1f2c33;color:#e9edef;border-radius:14px 14px 14px 4px;padding:12px 14px;font-size:.97rem;max-width:30em}
+  .msg u{color:#53bdeb;text-decoration:underline}
+  .lista{list-style:none;margin:0;padding:0}
+  .lista li{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+  .lista li:first-child{border-top:none}
+  .lista svg{width:18px;height:18px;margin-top:.28em;color:var(--mut)}
+  .lista.sim svg{color:var(--txt)}
+  .lista strong{font-weight:600;display:block}
+  .lista span{color:var(--mut);font-size:.97rem}
+
+  /* começar */
+  .tres{list-style:none;counter-reset:c;margin:28px 0 0;padding:0;display:grid;gap:12px}
+  .tres li{counter-increment:c;display:grid;grid-template-columns:34px minmax(0,1fr);gap:14px;align-items:start}
+  .tres li::before{content:counter(c);width:34px;height:34px;border-radius:10px;border:1px solid var(--dash);font:800 1rem/32px Sora,sans-serif;text-align:center}
+  .tres p{padding-top:.2em}
+  .pedido{margin-top:26px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+  .pedido-barra{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;padding:12px 14px 12px 18px;border-bottom:1px solid var(--line)}
+  .pedido-barra p{font-size:.95rem;color:var(--mut)}
+  .pedido-barra .btn{min-height:44px;padding:.5em 1.05em}
+  .pedido pre{margin:0;padding:18px;font:400 .9rem/1.65 ui-monospace,"SF Mono",Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--txt)}
+  .cartoes3{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+  .cartoes3 h3{font-size:1.05rem;margin-bottom:6px}
+
+  /* vídeos */
+  .video16{margin-top:26px;position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:#000;max-width:860px}
+  .video16 iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+  .videos{display:grid;grid-template-columns:repeat(2,minmax(0,260px));gap:16px;margin-top:26px}
+  .short{margin:0}
+  .short a{position:relative;display:block;aspect-ratio:9/16;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--bg2)}
+  .short img{width:100%;height:100%;object-fit:cover;display:block}
+  .short .play{position:absolute;inset:0;margin:auto;width:64px;height:64px;border-radius:50%;background:var(--fill);color:var(--tinta);display:grid;place-items:center;font-size:1.4rem}
+  .short figcaption{margin-top:10px;font:600 .95rem Sora,sans-serif}
+
+  /* medido */
+  .numeros{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:26px}
+  .numero{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:8px}
+  .numero b{font:800 2.1rem/1 Sora,sans-serif;color:var(--amb-t)}
+  .numero span{color:var(--mut);font-size:.93rem}
+
+  /* perguntas */
+  .faq{margin-top:26px;border-top:1px solid var(--line)}
+  .faq details{border-bottom:1px solid var(--line)}
+  .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 2px;font:600 1.05rem/1.35 Sora,sans-serif}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:none;font:400 1.5rem/1 Inter,sans-serif;color:var(--mut)}
+  .faq details[open] summary::after{content:"\2212"}
+  .faq details p{padding:0 2px 18px;color:var(--mut);max-width:42em}
+
+  .fecho{text-align:center}
+  .fecho h2{max-width:20em;margin:0 auto}
+  .fecho p{margin:16px auto 0;max-width:30em;font-size:1.1rem}
+  .fecho .cta{justify-content:center;margin-top:22px}
+  .tresv{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 20px;margin-top:20px;font-size:.95rem}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 44px;color:var(--mut);font-size:.9rem}
+  footer .wrap{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between}
+  footer nav{display:flex;flex-wrap:wrap;gap:6px 18px}
+  footer a{color:var(--mut)}
+  footer a.inema{color:var(--sky)}
+  .tema{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:10px;min-height:40px;padding:.4em .9em;font:600 .875rem Sora,sans-serif;cursor:pointer}
+
+  @media (max-width:900px){
+    .hero .wrap{grid-template-columns:1fr;grid-template-areas:"top" "bot" "f2" "f1";gap:28px;padding-top:34px;padding-bottom:48px}
+    .publicos{grid-template-columns:1fr}
+    .jeito-l{grid-template-columns:1fr}
+    .duas{grid-template-columns:1fr}
+    .numeros{grid-template-columns:1fr 1fr}
+    .menu{display:none}
+    section{padding:52px 0}
+  }
+  @media (max-width:480px){
+    .wrap{padding:0 16px}
+    .manchete{font-size:clamp(1.6rem,6.4vw,2.2rem)}
+    .cta .btn{flex:1 1 auto}
+    .passo,.bloco{padding:18px}
+    .quem{grid-template-columns:1fr;gap:7px}
+    .n{width:40px;height:40px;line-height:40px;font-size:1.2rem}
+    .videos{grid-template-columns:1fr 1fr;gap:12px}
+    .numeros{grid-template-columns:1fr}
+    .pedido-barra .btn{width:100%}
+    .gemea .letra{font-size:3.2rem}
+    .lt{min-width:22px}
+    .lt .c{font-size:1.1rem}
+  }
+  @media (max-width:640px){
+    .tabela-wrap{position:relative;background:linear-gradient(to left,rgba(250,204,21,.18),transparent 28px) right/28px 100% no-repeat}
+    .tabela-wrap::before{content:"\2194";position:sticky;left:0;display:block;text-align:right;padding:6px 10px 0;color:var(--amb-t);font:700 1rem Sora,sans-serif}
+  }
+
+  /* cenas (novo-guia.py): base comum; o desenho de cada cena vem do <style> do corpo */
+  .scan [data-at]{opacity:.16;transition:opacity .3s,transform .3s,background .3s,border-color .3s}
+  .scan [data-at].on{opacity:1}
+  .scan .ctl>span{min-width:0}.scan .ctl button{flex:none;min-height:32px}
+  .q-img{margin:0;border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+  .q-img img{display:block;width:100%;height:100%;object-fit:cover}
+  /* mapa "O que gasta IA" (#custos, D40): no celular cada etapa vira um bloco, para a variável aparecer sem arrastar */
+  #custos .tres-c{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}
+  #custos code{overflow-wrap:anywhere}#custos table{width:100%;border-collapse:collapse}
+  @media(max-width:820px){#custos .tres-c{grid-template-columns:1fr}}
+  @media(max-width:540px){#custos table{min-width:0;display:block}#custos tbody,#custos thead{display:block}#custos tr:first-child{display:none}
+    #custos tr{display:block;padding:12px 14px;border-bottom:1px solid var(--line)}#custos td{display:block;padding:1px 0;border:0}#custos td:first-child{font-family:Sora;font-weight:800}}
+  .cta .btn{text-align:center}.tresv span{color:var(--mut)}.fonte{font-size:.93rem}
+
+/* só as cenas deste guia */
+.questao .q-img{margin-top:20px;aspect-ratio:2/1}
+.questao a,.jl-txt a,#jeitos .mut a,.cartoes3 a{color:var(--link)}
+.tag.ia{border-color:var(--sky)}
+.op-par figure{margin:0 0 14px;opacity:.25;transition:opacity .5s}
+.op-par figure.on{opacity:1}
+.op-par img{display:block;width:100%;height:auto;border-radius:10px;border:1px solid var(--line)}
+.op-par figcaption{display:flex;justify-content:space-between;gap:10px;margin-top:6px;font-size:.9rem}
+.op-par em{font:800 .95rem Sora,sans-serif;color:var(--ok);opacity:0;transition:opacity .4s;text-align:right}
+.op-par em.no{color:var(--bad)}
+.op-par em.on{opacity:1}
+@media(max-width:700px){.questao .q-img{aspect-ratio:3/2}}
+@media(prefers-reduced-motion:reduce){.op-par figure,.op-par em{transition:none}}
+</style>
+</head>
+<body>
+<div class="topo"><div class="wrap">
+  <span class="marca">
+    <a class="logo" href="#top">🎯 Opus 5.6 in practice</a>
+    <span class="sep" aria-hidden="true">|</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <span class="sep" aria-hidden="true">-</span>
+    <a class="pro" href="https://inema.pro" target="_blank" rel="noopener">PRO</a>
+  </span>
+  <nav class="menu" aria-label="Sections"><a href="#jeitos">3 ways</a><a href="#importantes">Questions</a><a href="#comecar">In practice</a><a href="#prova">Measured</a></nav>
+  <span class="lang" aria-label="Language"><a href="../">PT</a><a class="on" aria-current="true" href="./">EN</a><a href="../es/">ES</a></span>
+</div></div>
+
+<header class="hero" id="top"><div class="wrap">
+<div class="h-top">
+<h1>
+<span class="marcao"><span class="nm">Opus 5.6</span> <span class="esp">in practice</span></span><span class="vh">: </span>
+<span class="manchete"><span class="l">Upgrading Claude helps.</span> <span class="l">Change the prompt.</span> <span class="l">That helps more.</span></span>
+</h1>
+<p class="lead">Opus 5.6 is out, and you want professional-looking pages and screens. We gave the new and previous versions the same task using three different prompts. The new version was better and faster. Adding one paragraph to the prompt made a bigger difference than upgrading.</p>
+</div>
+<figure class="f2"><img alt="Opus 5.6 in practice: Learn to write prompts with clear direction" height="788" src="../assets/banner-en.jpg" width="1400"/></figure>
+<div class="h-bot">
+<div class="cta">
+<a class="btn" href="#comecar">Copy the prompt and get started</a>
+<a class="btn ghost" href="#jeitos">Compare side by side</a>
+</div>
+<ul class="fatos">
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>The guide, design brief, and test are free.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>It works with the Claude version and plan you already use.</span></li>
+<li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span>See all 36 pages we made on December 22, 2026, and judge for yourself.</span></li>
+</ul>
+</div>
+<figure class="f1"><img alt="Lighthouse model on a design table next to visual references" height="507" src="../assets/hero.jpg" width="760"/></figure>
+</div></header>
+
+<main>
+
+<section id="resumo"><div class="wrap"><div class="col">
+<p class="kicker">In one sentence</p>
+<p class="frase"><strong>You want to ask Claude for a page that doesn’t look like every other page.</strong> This free guide gives you three things:</p>
+<ul class="tres-j">
+<li>a side-by-side look at how Opus 5.5 and Opus 5.6 handle the same task when you ask three different ways;</li>
+<li>a direction sheet with six lines to fill out before you ask;</li>
+<li>a ready-to-run test you can repeat with your own prompt.</li>
+</ul>
+<p class="mut">Opus is Claude’s most capable model family on standard paid plans. Opus 5.6 came out on December 21, 2026, at the same price as Opus 5.5.</p>
+<h2 style="margin-top:44px">What it means to give direction</h2>
+<p class="sub">Tell Claude what the result should look like, what should come first, and what to avoid. Anthropic’s documentation says Opus 5.6 keeps visual work simple unless you ask for more.</p>
+<p class="analogia"><b>Like in everyday life:</b> You can tell the same stylist "cut my hair" or "short on the sides, leave the bangs alone." You’ll get a different haircut.</p>
+</div></div></section>
+
+<section id="quem"><div class="wrap">
+<p class="kicker">Who it is for</p>
+<h2>This is for you if…</h2>
+<div class="publicos">
+<article class="pub"><img alt="Man behind the counter of his own store with an open laptop" class="quem-img" height="507" loading="lazy" src="../assets/quem-negocio.jpg" width="760"/>
+<h3>You want a page for your business</h3>
+<p>You asked Claude for a page. It came out polished, but it looks like every other page. You want it to feel like your store.</p>
+<p class="usa">Use: the creative brief</p></article>
+<article class="pub"><img alt="Man in a home studio with a sketchbook" class="quem-img" height="507" loading="lazy" src="../assets/quem-criador.jpg" width="760"/>
+<h3>You create screens, scenes, and presentations</h3>
+<p>You want to see what Claude can do with code alone, without an image generator.</p>
+<p class="usa">Use: the gallery of 36 pages</p></article>
+<article class="pub"><img alt="Woman software developer at home with two monitors in the background" class="quem-img" height="507" loading="lazy" src="../assets/quem-tecnico.jpg" width="760"/>
+<h3>You decide which version to use</h3>
+<p>You want numbers to help you decide whether switching from 5.5 to 5.6 is worth it for your work.</p>
+<p class="usa">Use: the test with your own prompt</p></article>
+</div>
+</div></section>
+
+<section id="passos"><div class="wrap">
+<figure class="largo topo-sec"><img alt="6 parts of the design direction: reference, colors, headline, layout, one action, and what to avoid" height="788" loading="lazy" src="../assets/banner-grade-en.jpg" width="1400"/></figure>
+<hr class="risco"/>
+<p class="kicker">How it works</p>
+<h2>From a bare prompt to a prompt with direction in 4 steps</h2>
+<p class="sub">Step 1 makes the biggest difference, and it’s up to you.</p>
+<div class="passos">
+<article class="passo">
+<header><span class="n">1</span><h3>You choose the direction</h3></header>
+<div class="quem"><span class="tag">You</span><p>Answer six quick questions. What should it look like? Which colors should it use? What should people see first? How should it be laid out? What’s the one action people should take? What should it avoid?</p></div>
+<p class="porque"><span>Why</span> Without your direction, Claude decides for you. In the test, 5.5 made the same beige bakery all six times when no color was specified.</p>
+</article>
+<article class="passo">
+<header><span class="n">2</span><h3>The AI sums up your direction</h3></header>
+<div class="quem"><span class="tag ia">The AI</span><p>It turns your answers into a short paragraph and shows it to you before it starts.</p></div>
+<p class="porque"><span>Why</span> It’s easier to fix one sentence than a finished page.</p>
+</article>
+<article class="passo">
+<header><span class="n">3</span><h3>The AI creates the page or scene</h3></header>
+<div class="quem"><span class="tag ia">The AI</span><p>It follows the direction you approved.</p></div>
+<p class="porque"><span>Why</span> The prompt and the paragraph are both saved. Next time, you can change just one line.</p>
+</article>
+<article class="passo">
+<header><span class="n">4</span><h3>You open it and check it</h3></header>
+<div class="quem"><span class="tag">You</span><p>Check it on your computer and phone. Did the main subject show up? Can you read everything? Does it fit on the screen?</p></div>
+<p class="porque"><span>Why</span> Claude can deliver something without seeing the result. In the test, a lighthouse scene came back without a lighthouse.</p>
+</article>
+</div>
+</div></section>
+
+<section id="jeitos"><div class="wrap">
+<p class="kicker">The 3 approaches</p>
+<h2>Same work, three ways to ask</h2>
+<p class="sub">A bakery page and a 3D lighthouse scene, built entirely with code. Each version tried each approach three times. Another AI scored the results from 0 to 10 without knowing which version made them.</p>
+<div class="jeitos-l">
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>"Create a page for a bakery…"</span><button data-btn="" type="button">Pause</button></div>
+<figure data-at="1"><img alt="Beige bakery page made by Opus 5.5 with a basic prompt" height="360" loading="lazy" src="../assets/site-seco-5-5-3.jpg" width="640"/><figcaption><b>Opus 5.5</b><em data-at="3">average 5.8</em></figcaption></figure>
+<figure data-at="2"><img alt="Dark blue bakery page showing the village at night, made by Opus 5.6 with a basic prompt" height="360" loading="lazy" src="../assets/site-seco-5-6-3.jpg" width="640"/><figcaption><b>Opus 5.6</b><em data-at="4">average 7.3</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Approach 1</p>
+<h3>Basic prompt</h3>
+<p class="bom">The new version wins with just the basics.</p>
+<p>The prompt gives only the bakery's name, when it opens, and that it takes orders. Opus 5.5 made three nearly identical beige pages. Opus 5.6 had an idea. The village is still dark, and the oven is already on. The lighthouse scene's average rose from 5.0 to 6.8.</p>
+<p class="analogia">Like in everyday life: You tell two cooks, "Surprise me." One is better at it.</p>
+<ul class="chips"><li>good for a draft</li><li>results are hit or miss</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>+ "Make visuals look better."</span><button data-btn="" type="button">Pause</button></div>
+<figure data-at="1"><img alt="Lighthouse and island at sunset, made by Opus 5.6 with the extra sentence" height="360" loading="lazy" src="../assets/cena-frase-5-6-1.jpg" width="640"/><figcaption><b>Opus 5.6, round 1</b><em data-at="3">score 9.0</em></figcaption></figure>
+<figure data-at="2"><img alt="Ocean and sky at sunset with no lighthouse or island, made by Opus 5.6 with the same extra sentence" height="360" loading="lazy" src="../assets/sem-farol.jpg" width="640"/><figcaption><b>Opus 5.6, round 2</b><em class="no" data-at="4">score 1.3: Where's the lighthouse?</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Approach 2</p>
+<h3>One extra sentence</h3>
+<p class="bom">Anthropic's suggested sentence helps, with mixed results.</p>
+<p>It's a general request to make the design look nicer. On the bakery page, Opus 5.6 went from 7.3 to 8.9. Two lighthouse scenes turned out well, and one was missing the lighthouse. Opus 5.5 scored higher on both tasks, but all three bakery pages were wider than a phone screen.</p>
+<p class="analogia">Like in everyday life: You say, "Make it shine!" Things improve, but nobody said what to focus on.</p>
+<ul class="chips"><li>takes one line</li><li>check before publishing</li></ul>
+</div>
+</article>
+<article class="jeito-l">
+<div class="scan op-par" data-cena="4"><div class="ctl"><span>+ a paragraph of design direction</span><button data-btn="" type="button">Pause</button></div>
+<figure data-at="1"><img alt="Magazine-style page with a huge headline and an illustrated loaf, made by Opus 5.5 with design direction" height="360" loading="lazy" src="../assets/site-direcao-5-5-3.jpg" width="640"/><figcaption><b>Opus 5.5</b><em data-at="3">average 8.8</em></figcaption></figure>
+<figure data-at="2"><img alt="Magazine-style page with a huge headline and an engraving of a loaf, made by Opus 5.6 with design direction" height="360" loading="lazy" src="../assets/site-direcao-5-6-3.jpg" width="640"/><figcaption><b>Opus 5.6</b><em data-at="4">average 8.0</em></figcaption></figure>
+</div>
+<div class="jl-txt">
+<p class="num">Approach 3</p>
+<h3>Prompt with design direction</h3>
+<p class="bom">On the bakery page, Opus 5.5 with design direction beat Opus 5.6 with a basic prompt.</p>
+<p>"Give it the look of a print food magazine. Use a cream background and a huge headline, with a loaf of bread peeking out from behind the letters." On the bakery page, Opus 5.5 went from 5.8 to 8.8. For the lighthouse, Opus 5.6 averaged 8.8, with all three scenes scoring above 8. One Opus 5.6 page lost points because the illustration made the text hard to read.</p>
+<p class="analogia">Like in everyday life: You bring a photo of the haircut you want to your hairstylist.</p>
+<ul class="chips"><li>made the biggest difference</li><li>takes six lines to write</li></ul>
+</div>
+</article>
+</div>
+<div class="tabela-wrap">
+<table class="tabela">
+<thead><tr><th>Average score</th><th>Basic prompt</th><th>With the extra sentence</th><th>With design direction</th></tr></thead>
+<tbody>
+<tr><th>Bakery, Opus 5.5</th><td>5.8</td><td>7.3</td><td>8.8</td></tr>
+<tr><th>Bakery, Opus 5.6</th><td>7.3</td><td>8.9</td><td>8.0</td></tr>
+<tr><th>Lighthouse, Opus 5.5</th><td>5.0</td><td>7.1</td><td>6.3</td></tr>
+<tr><th>Lighthouse, Opus 5.6</th><td>6.8</td><td>5.9 (one scene missing the lighthouse)</td><td>8.8</td></tr>
+</tbody>
+</table>
+</div>
+<p class="mut" style="margin-top:16px">Each cell covers three results. Each result was scored twice. Disagree with the scores? Open the <a href="https://inematds.github.io/opus56-na-pratica/galeria/" target="_blank" rel="noopener">gallery with all 36 pages</a> (in Portuguese) and judge for yourself.</p>
+</div></section>
+
+<section id="importantes"><div class="wrap">
+<p class="kicker">Key questions</p>
+<h2>Three questions before you change how you write prompts</h2>
+<div class="questao">
+<h3 class="q-tit"><span>1</span>Is it worth switching from 5.5 to 5.6?</h3>
+<figure class="q-img"><img alt="Two screwdrivers of different sizes, each next to its matching screw" height="507" loading="lazy" src="../assets/q-troca.jpg" width="760"/></figure>
+<p class="sub">For visual work, our test says yes. It scored higher on average and took less time. The price is the same if you pay per use.</p>
+<div class="duas">
+<div class="bloco">
+<h3>Why switch to 5.6</h3>
+<ul class="lista sim">
+<li><div><strong>It was faster every time.</strong><span>It finished first in all 18 comparisons and took 32% less time overall.</span></div></li>
+<li><div><strong>It brings more ideas of its own.</strong><span>With a minimal prompt, it scored higher on average on both tasks.</span></div></li>
+<li><div><strong>It leads in Anthropic’s tests.</strong><span>On the FrontierCode 2.0 coding test, it scored 57.6% versus 47.3% for 5.5. Anthropic reported those scores.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>Before you switch</h3>
+<ul class="lista">
+<li><div><strong>It can make big mistakes, too.</strong><span>It made the worst page in the test, the lighthouse scene with no lighthouse.</span></div></li>
+<li><div><strong>It doesn’t win every time.</strong><span>When we gave design direction for the bakery, 5.5 scored higher. One page made the difference.</span></div></li>
+<li><div><strong>Some topics are restricted.</strong><span>Prompts about advanced biology, breaking into systems, or cryptography may go to an older model, even for legitimate work.</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>2</span>How do I give design direction if I’m new to design?</h3>
+<figure class="q-img"><img alt="A board with color swatches, textures, and a photo of a loaf of bread" height="507" loading="lazy" src="../assets/q-referencia.jpg" width="760"/></figure>
+<p class="sub">You can point to something you’ve seen without knowing the technical term. Here are the six questions and what we wrote for the bakery.</p>
+<div class="tabela-wrap"><table class="tabela">
+<tr><th>Question</th><th>Bakery example</th></tr>
+<tr><td>What does it look like offline?</td><td>a print food magazine</td></tr>
+<tr><td>What are the background color and the one accent color?</td><td>cream with a brick-red accent</td></tr>
+<tr><td>What do people see first?</td><td>the name in huge letters, with a loaf behind it</td></tr>
+<tr><td>How is everything laid out?</td><td>plenty of open space and columns of different widths</td></tr>
+<tr><td>What’s the one thing people can do?</td><td>place an order</td></tr>
+<tr><td>What are you tired of seeing?</td><td>identical cards, purple gradients, and emojis</td></tr>
+</table></div>
+</div>
+<div class="questao">
+<h3 class="q-tit"><span>3</span>Can I publish what it makes?</h3>
+<figure class="q-img"><img alt="A magnifying glass over a printed layout marked up in red pen" height="507" loading="lazy" src="../assets/q-revisao.jpg" width="760"/></figure>
+<p class="sub">Check it first. All 36 pages ran without errors. The problems only showed up when someone opened the pages.</p>
+<div class="duas">
+<div class="bloco">
+<h3>What we found</h3>
+<ul class="lista">
+<li><div><strong>The main subject was missing.</strong><span>A lighthouse scene had no lighthouse.</span></div></li>
+<li><div><strong>Pages were too wide on phones.</strong><span>Three pages, all made by 5.5 with a one-sentence prompt.</span></div></li>
+<li><div><strong>It made up details.</strong><span>It added prices and phone numbers no one gave it. A made-up number could belong to someone.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What to check every time</h3>
+<ul class="lista sim">
+<li><div><strong>Open it on a computer and a phone.</strong><span>Scroll to the bottom on both.</span></div></li>
+<li><div><strong>Check every number.</strong><span>Make sure the prices, hours, phone number, and address match your business.</span></div></li>
+<li><div><strong>Tap the main button.</strong><span>Does the order go to the right place?</span></div></li>
+</ul>
+</div>
+</div>
+</div>
+</div></section>
+
+<section id="custos"><div class="wrap">
+<p class="kicker">What counts toward your AI limits</p>
+<h2>What the AI does and what the program does</h2>
+<p class="sub">A prompt with clear direction counts toward your plan’s limit, just like any chat. Repeating our test uses much more of your limit. It takes 42 prompts.</p>
+<div class="tres-c">
+<div class="bloco"><h3>🧠 AI subscription</h3><p>Write the directions, create the pages, and score them as a judge.</p></div>
+<div class="bloco"><h3>⚙️ Program on your computer</h3><p>Take screenshots of the pages, add up the times and scores, and build the gallery.</p></div>
+<div class="bloco"><h3>🔌 Service API</h3><p>None. The kit doesn’t ask for an API key.</p></div>
+</div>
+<div class="tabela-wrap"><table class="tabela">
+<tr><th>Step</th><th>Who does it</th><th>What it uses</th><th>Where to change the model</th></tr>
+<tr><td>Prompt with clear direction</td><td>🧠 Claude</td><td>counts toward your plan’s limit</td><td>in your chat</td></tr>
+<tr><td>Three-way test (optional)</td><td>🧠 Claude Code</td><td>counts toward your plan’s limit once per page</td><td>use <code>--modelos</code> when you run it</td></tr>
+<tr><td>Blind judging (optional)</td><td>🧠 Codex</td><td>counts toward your ChatGPT plan’s limit</td><td>use <code>--modelo</code> when you run it</td></tr>
+<tr><td>Screenshots, table, and gallery</td><td>⚙️ Program</td><td>none of your plan’s allowance</td><td>no model needed</td></tr>
+</table></div>
+<p class="mut" style="margin-top:16px">The kit uses whichever model you choose.</p>
+</div></section>
+
+<section id="precisa"><div class="wrap">
+<p class="kicker">Before you start</p>
+<h2>What you need and what the guide doesn’t promise</h2>
+<div class="duas">
+<div class="bloco">
+<h3>What you need</h3>
+<ul class="lista sim">
+<li><div><strong>A Claude account.</strong><span>Opus 5.6 is available on paid plans. You can use the same approach with other models. We only tested Opus 5.5 and 5.6.</span></div></li>
+<li><div><strong>Ten minutes to set a design direction.</strong><span>Have a photo, a magazine, or some packaging you like on hand.</span></div></li>
+<li><div><strong>Claude Code and Python to repeat the test.</strong><span>Step-by-step instructions are in the README.</span></div></li>
+</ul>
+</div>
+<div class="bloco">
+<h3>What the guide doesn’t promise</h3>
+<ul class="lista">
+<li><div><strong>The same score for your work.</strong><span>We tested two projects across three rounds. A different prompt may give you a different result.</span></div></li>
+<li><div><strong>A designer’s eye.</strong><span>Another AI judges the results. You have the final say.</span></div></li>
+<li><div><strong>A page ready to publish.</strong><span>You’ll need to provide real photos, prices, and contact information.</span></div></li>
+</ul>
+</div>
+</div>
+</div></section>
+
+<section id="comecar"><div class="wrap"><div class="col">
+<p class="kicker">In practice</p>
+<h2>Paste this prompt into Claude to get started</h2>
+<ol class="tres">
+<li><p>Copy the prompt below and paste it into Claude. Say what you want to create.</p></li>
+<li><p>Answer the six questions. If you have a photo of something you like, send it along.</p></li>
+<li><p>Read the paragraph Claude writes. Make any changes, then tell Claude to get started.</p></li>
+</ol>
+<div class="pedido">
+<div class="pedido-barra">
+<p>This prompt is for the AI. It works in the app and in Claude Code.</p>
+<button class="btn" id="copiar" type="button">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg><span id="copiarTxt">Copy the prompt</span></button>
+</div>
+<pre id="pedidoTxt">I want to create a page, screen, or scene that looks different from what I usually see. Help me decide how it should look before you build it. First, ask what I want to create and who it’s for. Then ask these six questions, one at a time. Use plain language and give two examples for each question. 1) What should it look like? Think of something offline. 2) What should the background look like, and what one accent color should we use? 3) What should people notice first? 4) How should things be arranged on the screen? 5) What one action or movement should there be? 6) What am I tired of seeing and want to avoid? If I’m not sure how to answer, suggest two very different options and let me choose. Put it all together in a paragraph of up to 90 words and show it to me. Wait for me to say yes before you start. If a price, phone number, address, or testimonial is missing, mark where it should go and tell me. When you’re done, check the result and tell me. Is the main subject easy to spot? Can you read all the text? Does everything fit on a phone screen without scrolling sideways? If you can’t see the result, say so and give me a list of what to check.</pre>
+</div>
+<span aria-live="polite" class="vh" id="aviso" role="status"></span>
+<div class="cartoes3">
+<div class="bloco"><h3>Just want to look?</h3><p class="mut">Open the <a href="https://inematds.github.io/opus56-na-pratica/galeria/" target="_blank" rel="noopener">gallery</a>. All 36 pages work in your browser without any installation.</p></div>
+<div class="bloco"><h3>Where can you download the kit?</h3><p class="mut">The kit comes as a folder of files. You can download it from the repository at <a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">github.com/inematds/opus56-na-pratica</a>.</p></div>
+<div class="bloco"><h3>Are you technical?</h3><p class="mut">You’ll find the commands in the <a href="https://github.com/inematds/opus56-na-pratica/blob/main/README.en.md" target="_blank" rel="noopener">README</a>. To build your own comparison from scratch, see the <a href="https://github.com/inematds/opus56-na-pratica/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">playbook</a>.</p></div>
+</div>
+</div></div></section>
+
+<section id="video" data-gv-secao hidden><div class="wrap">
+<p class="kicker">Videos</p>
+<h2>See the project in action</h2>
+
+<!-- VIDEOS:INICIO (gerado por guia-videos; não editar à mão) -->
+
+
+<!-- VIDEOS:FIM -->
+</div></section>
+
+
+
+<section id="prova"><div class="wrap">
+<p class="kicker">Measured</p>
+<h2>How much the version and the prompt each mattered</h2>
+<div class="numeros">
+<div class="numero"><b>+0.9</b><span>points in the average score when switching from Opus 5.5 to 5.6 (from 6.7 to 7.6).</span></div>
+<div class="numero"><b>+1.8</b><span>points in the average score when switching from a bare prompt to a prompt with clear direction (from 6.2 to 8.0).</span></div>
+<div class="numero"><b>−32%</b><span>in total time with Opus 5.6. It took 3,723 seconds, compared with 5,482 for Opus 5.5.</span></div>
+<div class="numero"><b>18 out of 18</b><span>comparisons in which Opus 5.6 finished first.</span></div>
+<div class="numero"><b>1 out of 18</b><span>pages from Opus 5.6 left out the main topic.</span></div>
+</div>
+<p class="sub" style="font-size:.93rem">We ran the test on December 22, 2026, in Claude Code through a subscription. We used the same effort level (medium) for both versions and left out our own rules. The model couldn't open the page to see how it looked. Another AI, Codex, judged the screenshots twice using randomly assigned letter labels. With so few runs, treat the results as an example, not a promise. See the full <a href="https://github.com/inematds/opus56-na-pratica/blob/main/bancada/RESULTADOS.md" target="_blank" rel="noopener">test results</a> (in Portuguese).</p>
+<p class="sub" style="font-size:.93rem">We read these English-language sources from Anthropic on December 22, 2026: <a href="https://www.anthropic.com/news/claude-opus-5-6" target="_blank" rel="noopener">Opus 5.6 announcement</a> · <a href="https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-6" target="_blank" rel="noopener">how to prompt Opus 5.6</a>. This is an independent INEMA project with no affiliation with Anthropic.</p>
+</div></section>
+
+<section id="perguntas"><div class="wrap"><div class="col">
+<p class="kicker">Questions</p>
+<h2>Questions before you get started</h2>
+<div class="faq">
+<details><summary>Does the phrase have to be in English?</summary><p>We used the English phrase from the documentation. We didn’t test it in Portuguese.</p></details>
+<details><summary>Can you use the phrase and the direction together?</summary><p>Yes, but we didn’t test both in the same prompt.</p></details>
+<details><summary>Does giving direction make it take longer?</summary><p>Barely in the bakery test. It did in the 3D scene. Opus 5.6 went from 184 to 338 seconds because the prompt asked it to draw more things.</p></details>
+<details><summary>Did it use an image generator?</summary><p>No. It drew the bread, village, ocean, and lighthouse with code.</p></details>
+<details><summary>What about writing?</summary><p>We ran one small test with three WhatsApp messages per version. Opus 5.6 used the app’s bold formatting correctly in all three messages. Opus 5.5 got it wrong in two. That’s too small a test to tell which version writes better.</p></details>
+<details><summary>Is there a promotion right now?</summary><p>On December 21, 2026, Anthropic announced up to double the usage on eligible paid plans through January 3, 2027. Check your account to see if you qualify.</p></details>
+</div>
+</div></div></section>
+
+<section class="fecho"><div class="wrap">
+<h2>What should your next page look like?</h2>
+<p>The Opus 5.6 in Practice guide and kit are free online at inema.club.</p>
+<div class="cta"><a class="btn" href="#comecar">Copy the prompt and get started</a></div>
+<p class="tresv"><a href="https://github.com/inematds/opus56-na-pratica/blob/main/PLAYBOOK.md" target="_blank" rel="noopener">Build from scratch (playbook)</a><a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">The kit on GitHub</a></p>
+</div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <nav aria-label="Footer">
+    <span>Opus 5.6 in practice · an INEMA kit</span>
+    <a class="inema" href="https://inema.club" target="_blank" rel="noopener">INEMA.CLUB</a>
+    <a href="https://github.com/inematds/opus56-na-pratica" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button class="tema" id="tema" type="button">Light theme</button>
+</div></footer>
+<script>
+var T={"temaClaro": "Light theme", "temaEscuro": "Dark theme", "copiado": "Copied", "avisoCopiado": "Prompt copied.", "selecione": "Select the text and copy", "pausar": "Pause", "repetir": "Replay"};
+(function(){
+  var K='opus56-na-pratica-theme', b=document.body, t=document.getElementById('tema');
+  function rot(){ t.textContent = b.classList.contains('light') ? T.temaEscuro : T.temaClaro; }
+  try{ if(localStorage.getItem(K)==='light') b.classList.add('light'); }catch(e){}
+  rot();
+  t.addEventListener('click',function(){
+    var l=b.classList.toggle('light'); rot();
+    try{ localStorage.setItem(K, l?'light':'dark'); }catch(e){}
+  });
+
+  var bt=document.getElementById('copiar'), lb=document.getElementById('copiarTxt'),
+      tx=document.getElementById('pedidoTxt'), av=document.getElementById('aviso'), orig=lb.textContent, timer;
+  function ok(){ lb.textContent=T.copiado; av.textContent=T.avisoCopiado; clearTimeout(timer);
+    timer=setTimeout(function(){ lb.textContent=orig; av.textContent=''; },2500); }
+  function falhou(){ lb.textContent=T.selecione; var r=document.createRange(); r.selectNodeContents(tx);
+    var s=window.getSelection(); s.removeAllRanges(); s.addRange(r); }
+  function direto(){
+    var a=document.createElement('textarea'); a.value=tx.textContent; a.setAttribute('readonly','');
+    a.style.position='fixed'; a.style.opacity='0'; document.body.appendChild(a); a.select();
+    var feito=false; try{ feito=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(a); return feito;
+  }
+  bt.addEventListener('click',function(){
+    if(direto()){ ok(); return; }
+    var resolvido=false;
+    function fim(f){ return function(){ if(!resolvido){ resolvido=true; f(); } }; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      try{ navigator.clipboard.writeText(tx.textContent).then(fim(ok), fim(falhou)); }catch(e){ fim(falhou)(); }
+      setTimeout(fim(falhou),1500);
+    }else{ falhou(); }
+  });
+})();
+
+/* Um loop rAF só, parado fora da tela; movimento reduzido = estado final parado. */
+(function(){
+  var reduz=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches, FIM=3500;
+  var cenas=[].slice.call(document.querySelectorAll('[data-cena]')).map(function(el){
+    var n=+el.getAttribute('data-cena'),passo=+(el.getAttribute('data-ms')||700),btn=el.querySelector('[data-btn]');
+    var s={el:el,passo:passo,total:n*passo+FIM,t:0,vis:false,play:!reduz,btn:btn,its:[].slice.call(el.querySelectorAll('[data-at]'))};
+    btn.onclick=function(){if(s.t>=s.total-1){s.t=0;s.play=true}else s.play=!s.play;btn.textContent=s.play?T.pausar:T.repetir;kick()};
+    if(reduz){s.t=s.total-1;btn.textContent=T.repetir}
+    desenha(s);return s});
+  function desenha(s){var k=Math.floor(s.t/s.passo);s.its.forEach(function(e){var a=+e.getAttribute('data-at');e.classList.toggle('on',k>=a);e.classList.toggle('cur',k===a)})}
+  var io='IntersectionObserver' in window?new IntersectionObserver(function(es){es.forEach(function(e){cenas.forEach(function(s){if(s.el===e.target)s.vis=e.isIntersecting})});kick()},{threshold:.2}):null;
+  cenas.forEach(function(s){if(io)io.observe(s.el);else s.vis=true});
+  var rodando=false,ult=0;
+  function kick(){if(!rodando&&cenas.some(function(s){return s.vis&&s.play})){rodando=true;ult=performance.now();requestAnimationFrame(loop)}}
+  function loop(now){var dt=Math.min(64,now-ult),algum=false;ult=now;cenas.forEach(function(s){if(!s.vis||!s.play)return;algum=true;s.t+=dt;if(s.t>=s.total){if(reduz){s.t=s.total-1;s.play=false;s.btn.textContent=T.repetir}else s.t=0}desenha(s)});if(algum)requestAnimationFrame(loop);else rodando=false}
+  kick();
+})();
+</script>
+</body>
+</html>
