@@ -54,7 +54,7 @@ La última línea debe ser `OK` (correcto).
 
 ```bash
 mkdir -p ~/meu-teste
-echo "Crea un cartel para mostrar en pantalla para la feria de intercambio de libros del barrio, el sábado a las 9h." > ~/meu-teste/pedido.txt
+echo "Crea un cartel para mostrar en pantalla para la feria de intercambio de libros del barrio, el sábado a las 9:00." > ~/meu-teste/pedido.txt
 echo "Cartel de papel recortado, tres colores, título enorme y un libro abierto como elemento principal. Evita los degradados y los emojis." > ~/meu-teste/direcao.txt
 ```
 

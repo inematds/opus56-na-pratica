@@ -17,7 +17,7 @@ Guía completa (página de inicio y pasos): **https://inematds.github.io/opus56-
 | Perspectiva | Dónde | Para qué |
 |---|---|---|
 | **Roadmap (ruta)** | [la guía](https://inematds.github.io/opus56-na-pratica/guia/es/) | entender las tres maneras de pedir y cuándo usar cada una |
-| **Playbook** | [PLAYBOOK.md](PLAYBOOK.es.md) | armar tu propia comparación, desde la solicitud hasta la galería |
+| **Playbook** | [PLAYBOOK.es.md](PLAYBOOK.es.md) | armar tu propia comparación, desde la solicitud hasta la galería |
 | **Kit** | este repositorio | la hoja de dirección, la prueba y la [galería](https://inematds.github.io/opus56-na-pratica/galeria/) |
 
 ## Para empezar, pega esta solicitud en Claude

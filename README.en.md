@@ -17,7 +17,7 @@ The full guide, including the landing page and step-by-step instructions, is at 
 | View | Where | Purpose |
 |---|---|---|
 | **Roadmap (learning path)** | [the guide](https://inematds.github.io/opus56-na-pratica/guia/en/) | understand the three approaches and when to use each one |
-| **Playbook** | [PLAYBOOK.md](PLAYBOOK.en.md) | run your own comparison, from the prompt to the gallery |
+| **Playbook** | [PLAYBOOK.en.md](PLAYBOOK.en.md) | run your own comparison, from the prompt to the gallery |
 | **Kit** | this repository | the direction worksheet, the test, and the [gallery](https://inematds.github.io/opus56-na-pratica/galeria/) |
 
 ## To get started, paste this prompt into Claude
@@ -34,10 +34,10 @@ Average scores from a blind panel, on a scale of 0 to 10.
 
 | Task | Version | Bare prompt | With Anthropic’s phrase | With direction |
 |---|---|---|---|---|
-| Bakery page | Opus 5.5 | 5,8 | 7,3 | 8,8 |
-| Bakery page | Opus 5.6 | 7,3 | 8,9 | 8,0 |
-| 3D lighthouse scene | Opus 5.5 | 5,0 | 7,1 | 6,3 |
-| 3D lighthouse scene | Opus 5.6 | 6,8 | 5,9 | 8,8 |
+| Bakery page | Opus 5.5 | 5.8 | 7.3 | 8.8 |
+| Bakery page | Opus 5.6 | 7.3 | 8.9 | 8.0 |
+| 3D lighthouse scene | Opus 5.5 | 5.0 | 7.1 | 6.3 |
+| 3D lighthouse scene | Opus 5.6 | 6.8 | 5.9 | 8.8 |
 
 Opus 5.6 finished faster in all 18 comparisons (32% less time overall). One of its 18 pages omitted the main subject, leaving a lighthouse scene without a lighthouse. These results come from three rounds across two tasks and illustrate what happened in this test. See the full results in [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
