@@ -41,6 +41,27 @@ Nota média de um júri às cegas, de 0 a 10:
 
 O Opus 5.6 terminou antes nas 18 comparações (32% menos tempo na soma). Uma das 18 páginas dele saiu sem o assunto: um farol sem farol. São três rodadas de dois trabalhos: exemplo, não promessa. Tudo em [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
+## O que vem no kit
+
+Este kit serve para você dizer ao Claude como quer o visual de uma página, tela ou cena, e comparar o resultado do seu pedido com e sem essa direção. Para isso, você recebe:
+
+**As peças principais**
+
+- **[Folha de direção](direcao.md)**: traz seis perguntas para responder antes de pedir, com dois exemplos prontos e três pontos para conferir no fim.
+- **[Teste dos três jeitos](bancada/bancada.py)**: pede o mesmo trabalho ao Claude de três jeitos e guarda cada página; aceita o seu pedido e conta as chamadas antes.
+- **[Fotógrafo das páginas](bancada/fotos.mjs)**: fotografa cada página no computador e no celular; anota erros, se tenta baixar algo da internet e se passa da largura da tela.
+- **[Júri às cegas](bancada/juri.py)**: mostra as fotos a outra IA, o Codex, com letras sorteadas, e guarda a nota de 0 a 10 e o motivo de cada página.
+- **[Tabela final](bancada/resumo.py)**: junta notas, tempo, tokens (pedaços de texto gerados), erros e páginas largas demais no celular numa só tabela.
+
+**O que vem junto**
+
+- **[Playbook](PLAYBOOK.md)**: ensina a montar a sua comparação passo a passo, com o resultado esperado e o que fazer quando algo dá errado.
+- **[Galeria com 36 páginas](galeria/index.html)**: mostra lado a lado as páginas do Opus 5.5 e do 5.6, com foto e nota; você toca e abre cada uma.
+- **[Resultados do nosso teste](bancada/RESULTADOS.md)**: explica o que medimos em 22/12/2026: notas, tempo, o que deu errado e os limites do teste.
+- **[Dados do teste](bancada/resultados.json)**: guarda os números de cada página e as mensagens de WhatsApp do teste, para quem quer refazer as contas.
+- **[Montador da galeria](galeria.py)**: remonta a galeria das nossas 36 páginas a partir da pasta do teste; não foi feito para o seu próprio pedido.
+- **[Testes do kit](tests/test_bancada.py)**: confere se o programa conta as chamadas, refaz o que mudou e soma as notas direito, sem gastar o seu plano.
+
 ---
 
 ## O processo, do início ao fim

@@ -41,6 +41,27 @@ Average scores from a blind panel, on a scale of 0 to 10.
 
 Opus 5.6 finished faster in all 18 comparisons (32% less time overall). One of its 18 pages omitted the main subject, leaving a lighthouse scene without a lighthouse. These results come from three rounds across two tasks and illustrate what happened in this test. See the full results in [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
+## What’s in the kit
+
+This kit helps you tell Claude how you want a page, screen, or scene to look, and compare the results of your prompt with and without that direction. Here’s what you get:
+
+**The main pieces**
+
+- **[Direction sheet (in Portuguese)](direcao.md)**: gives you six questions to answer before you ask, with two ready-made examples and three things to check at the end.
+- **[Three-approach test](bancada/bancada.py)**: asks Claude for the same work three different ways and saves each page; it accepts your own prompt and counts the calls beforehand.
+- **[Page photographer](bancada/fotos.mjs)**: takes a screenshot of each page on desktop and phone; notes errors, whether the page tries to load files from the internet, and whether it is wider than the screen.
+- **[Blind jury](bancada/juri.py)**: shows the screenshots to another AI, Codex, under randomly assigned letters, and saves each page's 0 to 10 score and the reason for it.
+- **[Final table](bancada/resumo.py)**: combines scores, time, tokens (chunks of generated text), errors, and pages too wide for a phone into a single table.
+
+**What else is included**
+
+- **[Playbook](PLAYBOOK.en.md)**: teaches you how to set up your own comparison step by step, with the expected result and what to do when something goes wrong.
+- **[Gallery of 36 pages](galeria/index.html)**: shows the Opus 5.5 and Opus 5.6 pages side by side, with a screenshot and a score; tap any one to open it.
+- **[Results from our test (in Portuguese)](bancada/RESULTADOS.md)**: explains what we measured on December 22, 2026: scores, time, what went wrong, and the limits of the test.
+- **[Test data](bancada/resultados.json)**: stores the numbers for each page and the WhatsApp messages from the test, for anyone who wants to redo the math.
+- **[Gallery builder](galeria.py)**: rebuilds the gallery of our 36 pages from the test folder; it was not made for your own prompt.
+- **[Kit tests](tests/test_bancada.py)**: checks that the program counts the calls, redoes what changed, and adds up the scores correctly, without using up your plan.
+
 ---
 
 ## The process, from start to finish
