@@ -41,6 +41,13 @@ Calificación promedio de un jurado a ciegas, de 0 a 10.
 
 Opus 5.6 terminó antes en las 18 comparaciones (32% menos de tiempo en total). En una de sus 18 páginas faltó el elemento principal: se pidió un faro y no apareció. Las tres rondas de dos trabajos ilustran lo que ocurrió en esta prueba. Todos los detalles están en [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
+## Cuánto cuesta
+
+La guía y el kit son gratuitos. Para pedir la página, necesitas un plan de pago de Claude; revisa el precio en el sitio oficial. Pedirla consume el límite del plan, y el kit no usa clave de API. La prueba es opcional y consume bastante más; el jurado usa también tu plan de ChatGPT.
+
+- **🧠 IA:** Ayudar a escribir la dirección y hacer las páginas, en Claude. En la prueba opcional, Codex da los puntajes del jurado.
+- **⚙️ Programa, sin IA:** Contar las solicitudes antes de la prueba, fotografiar las páginas y sumar puntajes y tiempo. Nada de eso consume IA.
+
 ## Qué incluye el kit
 
 Este kit te ayuda a decirle a Claude cómo quieres que se vea una página, pantalla o escena, y a comparar el resultado de tu instrucción con y sin esa dirección. Para eso, recibes lo siguiente:

@@ -41,6 +41,13 @@ Nota média de um júri às cegas, de 0 a 10:
 
 O Opus 5.6 terminou antes nas 18 comparações (32% menos tempo na soma). Uma das 18 páginas dele saiu sem o assunto: um farol sem farol. São três rodadas de dois trabalhos: exemplo, não promessa. Tudo em [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
+## Quanto custa
+
+O guia e o kit são gratuitos. Para pedir a página, você precisa de um plano pago do Claude; confira o preço no site oficial. O pedido gasta o limite do plano, e o kit não usa chave de API. O teste é opcional e gasta bem mais; o júri usa também o seu plano do ChatGPT.
+
+- **🧠 IA:** Ajudar a escrever a direção e fazer as páginas, no Claude. No teste opcional, o Codex dá as notas do júri.
+- **⚙️ Programa, sem IA:** Contar os pedidos antes do teste, fotografar as páginas e somar notas e tempo. Nada disso gasta IA.
+
 ## O que vem no kit
 
 Este kit serve para você dizer ao Claude como quer o visual de uma página, tela ou cena, e comparar o resultado do seu pedido com e sem essa direção. Para isso, você recebe:

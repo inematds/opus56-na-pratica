@@ -41,6 +41,13 @@ Average scores from a blind panel, on a scale of 0 to 10.
 
 Opus 5.6 finished faster in all 18 comparisons (32% less time overall). One of its 18 pages omitted the main subject, leaving a lighthouse scene without a lighthouse. These results come from three rounds across two tasks and illustrate what happened in this test. See the full results in [bancada/RESULTADOS.md](bancada/RESULTADOS.md).
 
+## How much it costs
+
+The guide and the kit are free. To ask for the page, you need a paid Claude plan; check the price on the official site. Each request counts against your plan's limit, and the kit doesn't use an API key. The test is optional and uses a lot more; the judging also uses your ChatGPT plan.
+
+- **🧠 AI:** Help write the direction and build the pages, in Claude. In the optional test, Codex does the judging and gives the scores.
+- **⚙️ Software, no AI:** Count the requests before the test, take screenshots of the pages, and add up scores and time. None of this uses AI.
+
 ## What’s in the kit
 
 This kit helps you tell Claude how you want a page, screen, or scene to look, and compare the results of your prompt with and without that direction. Here’s what you get:
